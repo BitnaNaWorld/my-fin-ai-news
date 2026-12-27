@@ -1,48 +1,60 @@
-    <!-- 1. 경영진·주주 4대 관점 프레임워크 -->
-    <section class="mb-10">
-      <h2 class="text-lg font-extrabold flex items-center gap-2 mb-4">
-        <span class="w-2 h-5 bg-amber-600 rounded-sm inline-block"></span>
-        <span>직급·배경별 핵심 관점 프레임워크</span>
-      </h2>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <!-- 이사님 (회계·컴플·기준가) -->
-        <div class="bg-white dark:bg-stone-900 border-t-4 border-rose-500 border-x border-b border-stone-200 dark:border-stone-800 rounded-b-xl p-4">
-          <div class="text-xs font-bold text-rose-700 dark:text-rose-400 mb-1">이사님 (회계 출신 · 컴플/기준가)</div>
-          <h3 class="text-sm font-extrabold mb-2">회계 정합성 · 무오류 · 감사 대응</h3>
-          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-3">법규·회계기준 준수, 기준가 산출 무오류, 내부통제 증적과 감독당국 감사 리스크 차단이 최우선입니다.</p>
-          <div class="text-[11px] bg-rose-50/70 dark:bg-rose-950/30 p-2.5 rounded text-stone-700 dark:text-stone-300">
-            <strong>핵심 질문:</strong> "회계·규정 위반 소지는 없고, 기준가 검증 통제는 완벽한가?"
-          </div>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fin-ai | 금융·AI 개인 비서</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  </style>
+</head>
+<body class="bg-[#faf9f6] text-stone-900 dark:bg-stone-950 dark:text-stone-100 transition-colors min-h-screen">
+  <!-- 상단 헤더 & 4탭 네비게이션 -->
+  <header class="border-b border-stone-200 dark:border-stone-800 bg-[#faf9f6]/90 dark:bg-stone-950/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-5 flex-wrap">
+        <div class="flex items-baseline gap-2.5 cursor-pointer" onclick="switchView('briefing')">
+          <span class="text-2xl font-black tracking-tight">fin<span class="text-rose-600">-</span>ai</span>
         </div>
-
-        <!-- 전무님 (개발·경영관리) -->
-        <div class="bg-white dark:bg-stone-900 border-t-4 border-emerald-500 border-x border-b border-stone-200 dark:border-stone-800 rounded-b-xl p-4">
-          <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1">전무님 (개발 출신 · 경영관리)</div>
-          <h3 class="text-sm font-extrabold mb-2">시스템 안정성 · IT 효율 · 예산</h3>
-          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-3">전사 시스템 아키텍처의 안정성, 개발 리소스·예산 효율, 유지보수성과 시스템 간 결합도를 봅니다.</p>
-          <div class="text-[11px] bg-emerald-50/70 dark:bg-emerald-950/30 p-2.5 rounded text-stone-700 dark:text-stone-300">
-            <strong>핵심 질문:</strong> "임시방편이 아니라 구조적으로 안정적이고, 개발 공수 대비 효율이 나오나?"
-          </div>
-        </div>
-
-        <!-- 대표이사 (CEO) -->
-        <div class="bg-white dark:bg-stone-900 border-t-4 border-indigo-500 border-x border-b border-stone-200 dark:border-stone-800 rounded-b-xl p-4">
-          <div class="text-xs font-bold text-indigo-700 dark:text-indigo-400 mb-1">대표이사 (CEO)</div>
-          <h3 class="text-sm font-extrabold mb-2">매출 성장 · 대형 운용사 · 평판</h3>
-          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-3">대형 운용사 수주, 신상품(ETF·대체) 선점, 기준가 사고·제재 같은 치명적 평판 리스크 차단이 핵심입니다.</p>
-          <div class="text-[11px] bg-indigo-50/70 dark:bg-indigo-950/30 p-2.5 rounded text-stone-700 dark:text-stone-300">
-            <strong>핵심 질문:</strong> "주요 운용사 신상품을 사고 없이 가장 먼저 받아낼 수 있나?"
-          </div>
-        </div>
-
-        <!-- 주주 (Shareholder) -->
-        <div class="bg-white dark:bg-stone-900 border-t-4 border-amber-500 border-x border-b border-stone-200 dark:border-stone-800 rounded-b-xl p-4">
-          <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1">주주 (Shareholder)</div>
-          <h3 class="text-sm font-extrabold mb-2">기업가치 · 영업이익률 · 해자</h3>
-          <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-3">인력 증원 없이 펀드 처리량을 늘릴 수 있는 구조(Scalability)와 영업이익률 개선 여부를 봅니다.</p>
-          <div class="text-[11px] bg-amber-50/70 dark:bg-amber-950/30 p-2.5 rounded text-stone-700 dark:text-stone-300">
-            <strong>핵심 질문:</strong> "자동화로 고정비 대비 처리 역량과 수익성이 얼마나 커지나?"
-          </div>
-        </div>
+        <nav class="flex flex-wrap items-center gap-1 bg-stone-200/70 dark:bg-stone-800 p-1 rounded-lg text-xs font-bold">
+          <button id="navBriefing" onclick="switchView('briefing')" class="px-3 py-1.5 rounded-md transition bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-stone-100">
+            모닝 브리핑
+          </button>
+          <button id="navExec" onclick="switchView('exec')" class="px-3 py-1.5 rounded-md transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">
+            경영·운용사 인사이트
+          </button>
+          <button id="navLegal" onclick="switchView('legal')" class="px-3 py-1.5 rounded-md transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">
+            법규 실무 해석기
+          </button>
+          <button id="navTools" onclick="switchView('tools')" class="px-3 py-1.5 rounded-md transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100">
+            기술 번역기 & 프롬프트
+          </button>
+        </nav>
       </div>
-    </section>
+
+      <div class="flex items-center gap-2">
+        <select id="dateSelect" onchange="loadBriefing(this.value)"
+          class="px-2.5 py-1.5 text-xs font-bold rounded border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 focus:outline-none">
+          <option value="latest">📅 최신 브리핑</option>
+        </select>
+        <button id="darkToggle" class="px-2.5 py-1.5 text-xs rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800">
+          다크모드
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: 모닝 브리핑 ==================== -->
+  <main id="viewBriefing" class="max-w-6xl mx-auto px-5 py-8">
+    <div class="border-b-2 border-stone-900 dark:border-stone-100 pb-4 mb-5 flex flex-col md:flex-row md:items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">오늘의 금융·AI 모닝 브리핑</h1>
+        <p class="text-xs text-stone-500 mt-1">기사를 클릭하면 경영진 보고 변환 · 법규 실무 해석 · 기술 용어 번역을 바로 실행할 수 있습니다.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <input id="searchInput" type="text" placeholder="키워드·매체 검색 (ETF, 에이전트...)"
+          class="w-56 px-3 py-1.5 text-xs rounded-md bg-white dark:bg-stone-
