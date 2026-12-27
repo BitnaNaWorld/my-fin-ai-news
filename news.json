@@ -1,74 +1,74 @@
 {
-  "updated_at": "2026-12-27 03:25",
+  "updated_at": "2026-12-27 03:45",
   "articles": [
     {
       "id": 1,
-      "category": "자산운용",
-      "source": "자본시장뉴스",
-      "title_ko": "국민참여성장펀드 출시 두 달 만에 기준가 979원 기록",
-      "summary": "완판 행진을 기록했던 국민참여성장펀드가 설정 이후 두 달 만에 기준가가 979원으로 하락하며 손실 구간에 진입했습니다. 당국은 2차 펀드 조성을 앞두고 1차 펀드의 손실 방어 현황을 필요시 공개하겠다는 입장을 밝혔습니다. 5년 만기의 장기 투자 상품인 만큼 초기 변동성에 대한 철저한 모니터링이 요구됩니다.",
-      "insight": "기준가 검증 및 펀드 회계처리 담당자는 초기 손실 구간 진입에 따른 환매 제한 규정 및 자산 평가 내역을 엄밀히 검증해야 합니다. 운용보고서 작성 시 투자자들에게 펀드 손실 원인과 장기 투자 관점의 안내를 명확히 제공할 필요가 있습니다.",
+      "category": "금융규제",
+      "source": "금융투자협회",
+      "title_ko": "금융투자회사 표준내부통제기준 개정 및 준법감시 체계 정비",
+      "summary": "금융투자협회가 금융투자회사의 내부통제 실효성을 높이기 위한 표준내부통제기준을 개정 및 안내하였다. 강화된 내부통제 기준에 따라 각사는 임직원의 불건전 영업행위 방지 및 리스크 관리 절차를 정비해야 한다.",
+      "insight": "사무관리회사로서 운용사들의 내부통제 및 컴플라이언스 준수 여부가 펀드 설정·해지 및 운용 지시의 적법성에 직접적인 영향을 미치므로 관련 가이드라인 변화를 모니터링해야 합니다.",
       "checkpoints": [
-        "펀드 편입 자산의 공정가액 평가 및 979원 기준가 산출 검증",
-        "장기 락업(Lock-up) 펀드 환매 및 유동성 리스크 관리 현황 점검"
+        "운용사의 자산운용 지시 및 사무위탁 계약 관련 내부통제 절차 준수 여부 확인",
+        "법규 변경에 따른 컴플라이언스 체크리스트 최신화"
       ],
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE83Q0JpaUJ1YnhmV3lQZTJMTmZPZWtkck9qUi0xdU5IQUt0SjNlSUpjSkNycGlxLXNBUDZDMFZBZENWQVc3a0Vob3lXd2oyQmJYdGEtYUNBUVFZNXk4XzFpTnJMaVpwWlE?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE8wUUJ1Sk5rN0N4VWpXMVN5WHNTU1lQZjAzZVR5eFdHUVJ1QmtRaEhqcnMxLXBQQzhSZDNLbkxQVTJmMGsyRktOTWlpREdjaXdkbkI0UFktOA?oc=5",
       "is_lead": true
     },
     {
       "id": 2,
-      "category": "테크트렌드",
-      "source": "국내 테크",
-      "title_ko": "골드만삭스 대체투자 부문, 티맵모빌리티 경영권 6,000억원에 인수",
-      "summary": "골드만삭스의 대체투자 부문이 월 1,500만 명이 이용하는 티맵모빌리티의 지분 81.5%를 약 6,000억 원에 인수하는 계약을 체결했습니다. SK스퀘어는 2대 주주로 남으며, 티맵모빌리티는 최대주주 변경 이후에도 국내 법령에 따라 데이터를 관리할 방침입니다.",
-      "insight": "대체투자 펀드 운용 및 지원 부문에서는 대형 사모펀드의 국내 모빌리티 플랫폼 인수 완료에 따른 피투자회사 가치평가 및 거버넌스 변화를 주시해야 합니다. 향후 비상장 주식 및 사모펀드 자산의 공정가액 평가 프로세스에 반영할 필요가 있습니다.",
+      "category": "금융규제",
+      "source": "금융위원회",
+      "title_ko": "금융위원회 주요 규제 및 공시 서식 개정 알림",
+      "summary": "금융위원회가 자본시장법 및 관련 규정 개정에 따른 후속 조치로 공시 서식 및 업무보고서 제출 기준을 정비했다. 금융회사와 펀드 운용 주체들은 개정된 서식에 맞추어 정기 보고 및 공시를 이행해야 한다.",
+      "insight": "펀드 자산운용보고서 및 영업보고서 작성 시 변경된 금융당국의 공시 서식과 제출 기한을 정확히 반영해야 오류 없는 행정 처리가 가능합니다.",
       "checkpoints": [
-        "인수 거래에 따른 사모펀드 내 해당 비상장 주식의 가치평가 방법 적정성 검토",
-        "피투자회사 경영권 변경이 기존 투자 계약서상 권리 의무에 미치는 영향 확인"
+        "업무보고서 및 운용보고서 서식 개정 사항 반영 여부 점검",
+        "법정 보고 기한 준수를 위한 스케줄 재설정"
       ],
-      "url": "https://news.hada.io/topic?id=39765&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE8tTnR5LU1qV1ZvTVo0cXFxalg4THNsUzFaUlNkV0ItQzNXOUNhRW9yTWg4WmJBbzd3bmV2cVlMamVfUWZDcHVOd25IejExSjhobVE?oc=5",
       "is_lead": false
     },
     {
       "id": 3,
-      "category": "금융규제",
-      "source": "국내 테크",
-      "title_ko": "네이버클라우드 NKS 관리자 정보 일부 유출…긴급 보안 조치 단행",
-      "summary": "네이버클라우드의 공공기관용 쿠버네티스 서비스(NKS)에서 일부 고객사 관리자의 이메일과 전화번호 등 정보가 유출되었습니다. 네이버클라우드는 민간·금융·공공 클라우드 전체 고객을 대상으로 긴급 보안 조치를 시행하고 기존 STS 임시 키를 모두 비활성화했습니다.",
-      "insight": "운용지원 시스템 및 클라우드 기반 인프라를 운영하는 현업 부서는 외부 클라우드 서비스의 보안 사고 대응 현황을 신속히 파악해야 합니다. 특히 임시 접근 키(STS) 비활성화 조치에 따른 내부 연동 시스템의 오류 여부를 긴급 점검해야 합니다.",
+      "category": "자산운용",
+      "source": "인베스트조선",
+      "title_ko": "국내 PEF 및 대체투자 자산 가치 평가 보수화 흐름",
+      "summary": "국내 내수 부진 및 고금리 장기화로 인해 사모펀드(PEF)들이 투자한 일부 비상장 자산과 대출 채권의 가치가 하향 조정되고 있다. 일부 대형 베팅 건의 경우 회수가 불투명해져 공정가치 평가에 대한 엄격한 검토가 요구되는 상황이다.",
+      "insight": "펀드 명의로 편입된 비상장주식 및 대체투자 자산의 공정가액 평가 시 시장 금리와 리스크 프리미엄을 엄격히 반영하여 기준가 산정의 신뢰성을 확보해야 합니다.",
       "checkpoints": [
-        "사내 운용지원 시스템 중 클라우드 임시 키 사용 부문의 인증 오류 여부 점검",
-        "클라우드 서비스 제공업체(CSP)의 보안 패치 및 권고 조치 이행 여부 확인"
+        "비상장 자산 및 대체투자 펀드 편입 자산의 감정평가서 및 공정가치 산정 내역 검증",
+        "부실 우려 자산에 대한 충당금 설정 적정성 확인"
       ],
-      "url": "https://news.hada.io/topic?id=39764&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxQRjdEN2VEa3FKZ1h1MWFXR0QxbDlHOVFubmlqdVNHVVNGTHpqZFFaY0JBV0lHeEp3MW15S2ZtTGRZYmN3YmFLMDM5MWNwdFJVOGFoT291NXF3QzRYVFBvWjRzREVyTE1mbUdpbHdxRFV2WS1kbHB5VUFvd0R1c2ZHR3FqUQ?oc=5",
       "is_lead": false
     },
     {
       "id": 4,
-      "category": "AI자동화",
-      "source": "금융·AI 규제",
-      "title_ko": "KB금융, AI 기능조직을 사업조직으로 전환…AI플랫폼부문총괄 신설",
-      "summary": "KB금융그룹이 AI 관련 기능조직을 전격적으로 사업조직으로 전환하고 'AI플랫폼부문총괄'을 신설했습니다. 단순 기술 도입을 넘어 실질적인 사업 성과 창출과 전사 플랫폼 혁신을 주도하겠다는 전략입니다.",
-      "insight": "자산운용사 및 사무관리회사 역시 AI 기술을 단순 지원 업무에 머무르게 하지 않고 핵심 사업 프로세스에 전면 도입하는 조직 개편을 시사합니다. 기준가 검증 자동화 및 보고서 작성 효율화 프로젝트의 실행력이 한층 가속화될 전망입니다.",
+      "category": "자산운용",
+      "source": "연합인포맥스",
+      "title_ko": "상장사 행동주의 펀드 공세 및 자사주 소각 트렌드 확산",
+      "summary": "행동주의 펀드들의 타겟이 대형 상장사로까지 확대되면서 기업들의 지배구조 개선 및 주주환원 정책이 강화되고 있다. 특히 자사주 매입 및 소각 공시가 증가하며 주가 및 배당 성향에 직접적인 변화를 주고 있다.",
+      "insight": "펀드가 보유한 상장 주식 포트폴리오의 주주환원 정책 변화에 따른 배당금 및 자사주 소각 효과를 기준가 계산과 회계처리에 적시에 반영해야 합니다.",
       "checkpoints": [
-        "사내 AI 자동화 프로젝트의 단순 기술 검증(PoC)을 넘어선 실무 적용 범위 확대 검토",
-        "AI 플랫폼 도입에 따른 기존 운용지원 시스템과의 연계 방안 수립"
+        "포트폴리오 종목의 자사주 소각 및 배당 공시 실시간 모니터링",
+        "배당락 및 주주총회 결의에 따른 미수배당금 인식 정확성 검증"
       ],
-      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1tY0NZaUdhNV9SRzYwZ3UwOWpFcG1ralZBWndqWmUzR0V0QW84UTVDN2dfOGx0OWczOUJfRWxxeWY0Zm1TejlnelFhNFFWdTJIckVZQU5IeWJUYS1feGxhZTdueUJTRkU?oc=5",
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5CMHh1dEROd3NrR0JiMkFaNzZKV3JGMGtpQkdjMXRWeTdvS1ZmVHJSTXlWM0xOR0hzU3VVZlJsR1Npc1BPYWRaRjRpRGZTd3VldEViNHBVWDNyUnplbVlZWlYwVEtYZ0o5SlR1OTlTckk?oc=5",
       "is_lead": false
     },
     {
       "id": 5,
       "category": "AI자동화",
-      "source": "금융·AI 규제",
-      "title_ko": "우리은행, AI 활용 금융상품 추천 서비스 개시",
-      "summary": "우리은행이 인공지능(AI) 기술을 적극 활용한 맞춤형 금융상품 추천 서비스를 본격적으로 시작했습니다. 고객의 투자 성향과 거래 패턴을 분석해 최적의 상품을 제안하는 방식으로 디지털 금융 혁신을 가속화하고 있습니다.",
-      "insight": "운용사 관점에서는 AI 기반 판매 채널의 확장이 펀드 설정 및 판매량에 미치는 영향을 모니터링해야 합니다. 운용지원 업무에서 상품 판매 데이터와 연동되는 자동화 리포팅 체계를 점검하는 계기로 삼을 수 있습니다.",
+      "source": "TechCrunch",
+      "title_ko": "글로벌 금융·크립토 해킹에 AI 및 소셜엔지니어링 악용 증가",
+      "summary": "최근 글로벌 금융 및 암호화폐 거래소를 겨냥한 해킹 공격에 고도화된 AI 기술과 사회공학적 기법이 적극적으로 악용되고 있는 것으로 나타났다. 이에 따라 금융권 및 인프라 기업들의 보안 가이드라인과 방어 체계 고도화가 시급하다.",
+      "insight": "사무관리회사의 운용지원 시스템과 데이터 전송 망에 대한 외부 사이버 위협에 대비하여, AI 기반 보안 모니터링과 임직원 보안 수칙을 점검해야 합니다.",
       "checkpoints": [
-        "AI 추천 상품 라인업 변화가 당사 위탁 펀드의 판매 추이에 미치는 영향 분석",
-        "판매사와의 데이터 연동 과정에서 운용지원 시스템의 오류 방지 대책 점검"
+        "펀드 운용 데이터 송수신 구간 및 망분리 보안 체계 정기 점검",
+        "임직원 대상 AI 활용 피싱 및 소셜엔지니어링 보안 교육 강화"
       ],
-      "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE1iRmstYUNMMzRQalhWX0VJTTZyR2VKQTRjOWFraDlydXZydmxubTlwWVhqNEI4TjF1VGFiTGk4VWJidnlha2RrdEducnJLYWpT?oc=5",
+      "url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
       "is_lead": false
     }
   ]
