@@ -827,25 +827,48 @@
         </div>`).join('');
     }
 
-    async function init() {
-      renderTerms();
-      renderPrompts();
+       async function loadBriefing(targetDate = 'latest') {
+      const url = targetDate === 'latest'
+        ? `./news.json?t=${Date.now()}`
+        : `./archive/${targetDate}.json?t=${Date.now()}`;
       try {
-        const res = await fetch('./news.json?t=' + Date.now());
-        if (!res.ok) throw new Error('news.json을 찾을 수 없습니다.');
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('해당 날짜의 데이터를 찾을 수 없습니다.');
         const data = await res.json();
-        document.getElementById('updatedAt').textContent = `업데이트: ${data.updated_at || ''}`;
+        document.getElementById('updatedAt').textContent = `업데이트: ${data.updated_at || targetDate}`;
         allArticles = data.articles || [];
         amInsights = data.am_insights || [];
+        currentCat = '전체';
         renderTabs();
         renderArticles();
         renderAmInsights();
         populateArticleSelects();
       } catch (err) {
         const msg = document.getElementById('statusMsg');
-        msg.textContent = '뉴스 데이터를 불러오지 못했습니다. news.json 파일이 같은 폴더에 있는지 확인해 주세요.';
+        msg.textContent = err.message;
         msg.classList.remove('hidden');
       }
+    }
+
+    async function init() {
+      renderTerms();
+      renderPrompts();
+
+      // 아카이브 날짜 목록 불러오기
+      try {
+        const res = await fetch('./archive/index.json?t=' + Date.now());
+        if (res.ok) {
+          const idx = await res.json();
+          const dates = idx.dates || [];
+          const sel = document.getElementById('dateSelect');
+          if (dates.length > 0) {
+            sel.innerHTML = `<option value="latest">📅 최신 (${dates[0]})</option>` +
+              dates.slice(1).map(d => `<option value="${d}">📅 ${d}</option>`).join('');
+          }
+        }
+      } catch (e) { /* 아카이브 생성 전에는 최신 브리핑만 표시 */ }
+
+      await loadBriefing('latest');
     }
     init();
   </script>
