@@ -1,1415 +1,251 @@
 <!DOCTYPE html>
-<html lang="ko" class="light">
+<html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>fin-ai | DAILY FINTECH & AI BRIEFING</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Noto Sans KR, Inter, JetBrains Mono -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace'],
-                    },
-                    colors: {
-                        paper: '#FAF9F6',
-                        ink: '#141414',
-                        crimson: {
-                            50: '#FEF2F2',
-                            100: '#FEE2E2',
-                            600: '#D9383A',
-                            700: '#B91C1C',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 커스텀 스크롤바 및 에디토리얼 미세 조정 */
-        body {
-            font-feature-settings: "ss01", "cv01";
-            word-break: keep-all;
-        }
-        .editorial-line {
-            border-bottom: 1px solid currentColor;
-        }
-        .line-clamp-3 {
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        /* 탭 전환 애니메이션 */
-        .fade-in {
-            animation: fadeIn 0.25s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        /* 로딩 스피너 */
-        .spinner {
-            border: 2px solid rgba(217, 56, 58, 0.2);
-            border-top-color: #D9383A;
-            border-radius: 50%;
-            width: 18px;
-            height: 18px;
-            animation: spin 0.8s linear infinite;
-        }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fin-ai | 금융·AI 모닝 브리핑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  </style>
 </head>
-<body class="bg-paper text-ink dark:bg-[#121212] dark:text-neutral-100 transition-colors duration-200 min-h-screen flex flex-col">
+<body class="bg-[#faf9f6] text-stone-900 dark:bg-stone-950 dark:text-stone-100 transition-colors min-h-screen">
+  <!-- 상단 헤더 -->
+  <header class="border-b border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-950/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-5 py-4 flex items-center justify-between">
+      <div class="flex items-baseline gap-3">
+        <span class="text-2xl font-black tracking-tight">fin<span class="text-rose-600">-</span>ai</span>
+        <span class="text-xs tracking-widest text-stone-500 uppercase hidden sm:inline">Daily Fin-Tech Briefing</span>
+      </div>
+      <div class="flex items-center gap-3 text-sm">
+        <span id="updatedAt" class="text-xs text-stone-500">업데이트 불러오는 중...</span>
+        <button id="darkToggle" class="px-2.5 py-1 rounded border border-stone-300 dark:border-stone-700 text-xs hover:bg-stone-100 dark:hover:bg-stone-800">
+          다크모드
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <!-- 토스트 알림 컨테이너 -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- 상단 헤더 -->
-    <header class="sticky top-0 z-30 bg-paper/95 dark:bg-[#121212]/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6">
-            <!-- 1단: 로고, 검색창, 유틸리티 -->
-            <div class="flex flex-wrap items-center justify-between gap-4 py-3.5">
-                <!-- 로고 -->
-                <div class="flex items-baseline gap-2.5 cursor-pointer" onclick="switchTab('briefing')">
-                    <span class="text-2xl font-black tracking-tighter text-neutral-900 dark:text-white">
-                        fin<span class="text-crimson-600">-</span>ai
-                    </span>
-                    <span class="hidden sm:inline-block text-[11px] font-semibold tracking-widest text-neutral-500 dark:text-neutral-400 uppercase">
-                        DAILY FINTECH & AI BRIEFING
-                    </span>
-                </div>
-
-                <!-- 중앙 검색창 -->
-                <div class="order-3 sm:order-2 w-full sm:w-80 md:w-96 relative">
-                    <svg class="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                    <input 
-                        type="text" 
-                        id="global-search" 
-                        placeholder="키워드 · 카테고리 · 태그 검색" 
-                        class="w-full pl-9 pr-4 py-1.5 text-sm bg-transparent border-b border-neutral-300 dark:border-neutral-700 focus:border-crimson-600 dark:focus:border-crimson-600 focus:outline-none transition-colors placeholder:text-neutral-400"
-                    >
-                </div>
-
-                <!-- 우측: 날짜 및 다크모드 토글 -->
-                <div class="order-2 sm:order-3 flex items-center gap-3">
-                    <span class="hidden md:inline-block text-xs font-mono text-neutral-500 dark:text-neutral-400">
-                        12.27 (일) · 매일 06:00
-                    </span>
-                    <button 
-                        id="theme-toggle" 
-                        class="p-2 rounded-lg text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 transition-colors"
-                        title="다크모드 전환"
-                        aria-label="다크모드 전환"
-                    >
-                        <!-- 달 아이콘 (라이트모드일 때 표시) -->
-                        <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                        </svg>
-                        <!-- 해 아이콘 (다크모드일 때 표시) -->
-                        <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 2단: 메인 네비게이션 탭 (3개 모듈) -->
-            <nav class="flex items-center gap-6 -mb-px overflow-x-auto no-scrollbar">
-                <button onclick="switchTab('briefing')" id="tab-btn-briefing" class="nav-tab py-3 text-sm font-bold border-b-2 border-neutral-900 dark:border-white text-neutral-900 dark:text-white whitespace-nowrap transition-colors">
-                    모닝 브리핑
-                </button>
-                <button onclick="switchTab('translator')" id="tab-btn-translator" class="nav-tab py-3 text-sm font-medium border-b-2 border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white whitespace-nowrap transition-colors">
-                    쉬운 기술 번역기 & 노트
-                </button>
-                <button onclick="switchTab('sandbox')" id="tab-btn-sandbox" class="nav-tab py-3 text-sm font-medium border-b-2 border-transparent text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white whitespace-nowrap transition-colors flex items-center gap-1.5">
-                    자동화 실험실 (Sandbox)
-                    <span class="px-1.5 py-0.5 text-[10px] font-bold bg-crimson-50 text-crimson-600 dark:bg-crimson-600/20 dark:text-crimson-400 rounded">LAB</span>
-                </button>
-            </nav>
-        </div>
-    </header>
-
-    <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
-
-        <!-- ===================================================================
-             모듈 1: 모닝 브리핑 (eat-it 스타일)
-        ==================================================================== -->
-        <section id="module-briefing" class="fade-in">
-            <!-- 타이틀 헤더 -->
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b-2 border-neutral-900 dark:border-neutral-100">
-                <div>
-                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-neutral-900 dark:text-white">
-                        오늘의 금융·AI 모닝 브리핑
-                    </h1>
-                </div>
-                <div class="text-xs font-mono text-neutral-500 dark:text-neutral-400 sm:hidden">
-                    12.27 (일) · 매일 06:00
-                </div>
-            </div>
-
-            <!-- 서브 필터 바 (오늘 / 북마크 & 정렬) -->
-            <div class="flex flex-wrap items-center justify-between gap-4 py-3 border-b border-neutral-200 dark:border-neutral-800">
-                <div class="flex items-center gap-5 text-sm">
-                    <button id="subtab-today" onclick="setBriefingSubtab('today')" class="font-bold text-neutral-900 dark:text-white border-b-2 border-neutral-900 dark:border-white pb-1 -mb-1">
-                        오늘 <span class="text-crimson-600 font-mono text-xs ml-0.5" id="count-today">6</span>
-                    </button>
-                    <button id="subtab-bookmarks" onclick="setBriefingSubtab('bookmarks')" class="font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white pb-1 -mb-1 border-b-2 border-transparent">
-                        북마크 <span class="font-mono text-xs ml-0.5" id="count-bookmarks">0</span>
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <label for="sort-select" class="sr-only">정렬</label>
-                    <select id="sort-select" onchange="renderBriefing()" class="text-xs font-medium bg-transparent text-neutral-600 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-crimson-600">
-                        <option value="importance" class="dark:bg-neutral-900">중요도순</option>
-                        <option value="latest" class="dark:bg-neutral-900">최신순</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- 카테고리 필터 버튼 -->
-            <div id="category-filters" class="flex items-center gap-2 py-4 overflow-x-auto no-scrollbar">
-                <!-- JS로 렌더링 -->
-            </div>
-
-            <!-- LEAD STORY 영역 -->
-            <div id="lead-story-container" class="mb-8">
-                <!-- JS로 렌더링 -->
-            </div>
-
-            <!-- 하단 3단 카드 그리드 -->
-            <div id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-6 border-t border-neutral-200 dark:border-neutral-800">
-                <!-- JS로 렌더링 -->
-            </div>
-
-            <!-- 검색/필터 결과 없음 안내 -->
-            <div id="empty-briefing" class="hidden py-16 text-center text-neutral-500 dark:text-neutral-400">
-                <p class="text-base font-medium">조건에 맞는 브리핑 기사가 없습니다.</p>
-                <button onclick="resetBriefingFilters()" class="mt-3 text-xs font-semibold text-crimson-600 hover:underline">필터 초기화</button>
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             모듈 2: 쉬운 기술 번역기 & 프롬프트 노트
-        ==================================================================== -->
-        <section id="module-translator" class="hidden fade-in space-y-12">
-            <!-- 상단 섹션: AI 기술 용어 현업 번역기 -->
-            <div>
-                <div class="pb-4 border-b-2 border-neutral-900 dark:border-neutral-100 mb-6">
-                    <span class="text-xs font-bold tracking-wider text-crimson-600 uppercase">TECH-TO-FINANCE TRANSLATOR</span>
-                    <h2 class="text-2xl font-black tracking-tight mt-1">AI 기술 용어 현업 번역기</h2>
-                    <p class="text-sm text-neutral-600 dark:text-neutral-400 mt-1">
-                        생소한 AI·IT 용어를 입력하면 기준가 검증, 보고서, 운용지원 업무에 비유해 3줄로 쉽게 설명해 줍니다.
-                    </p>
-                </div>
-
-                <!-- 입력 폼 -->
-                <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 sm:p-6 shadow-sm">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input 
-                            type="text" 
-                            id="term-input" 
-                            placeholder="예: 파인튜닝, 벡터 DB, API 웹훅, 할루시네이션..." 
-                            class="flex-1 px-4 py-2.5 text-sm bg-paper dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:border-crimson-600"
-                            onkeydown="if(event.key === 'Enter') translateCustomTerm()"
-                        >
-                        <button 
-                            id="btn-translate" 
-                            onclick="translateCustomTerm()" 
-                            class="px-5 py-2.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-sm font-bold rounded-lg hover:bg-crimson-600 dark:hover:bg-crimson-600 dark:hover:text-white transition-colors flex items-center justify-center gap-2 shrink-0"
-                        >
-                            <span>AI로 번역하기</span>
-                        </button>
-                    </div>
-
-                    <!-- 추천 용어 칩 -->
-                    <div class="mt-4">
-                        <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mr-2">원클릭 추천 용어:</span>
-                        <div id="term-chips" class="inline-flex flex-wrap gap-2 mt-2 sm:mt-0">
-                            <!-- JS로 렌더링 -->
-                        </div>
-                    </div>
-
-                    <!-- 번역 결과 출력 박스 -->
-                    <div id="translation-result" class="mt-6 pt-6 border-t border-neutral-200 dark:border-neutral-800 hidden">
-                        <!-- JS로 렌더링 -->
-                    </div>
-                </div>
-            </div>
-
-            <!-- 하단 섹션: 나만의 업무 프롬프트 노트 -->
-            <div>
-                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b-2 border-neutral-900 dark:border-neutral-100 mb-6">
-                    <div>
-                        <span class="text-xs font-bold tracking-wider text-crimson-600 uppercase">PROMPT LIBRARY</span>
-                        <h2 class="text-2xl font-black tracking-tight mt-1">나만의 업무 프롬프트 노트</h2>
-                    </div>
-                    <button onclick="togglePromptForm()" class="text-xs font-bold px-3.5 py-2 rounded-lg border border-neutral-900 dark:border-neutral-200 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors self-start sm:self-auto">
-                        + 새 프롬프트 추가
-                    </button>
-                </div>
-
-                <!-- 새 프롬프트 추가 폼 (토글) -->
-                <div id="prompt-add-form" class="hidden mb-6 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 shadow-sm">
-                    <h3 class="text-sm font-bold mb-3">새 실무 프롬프트 저장</h3>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-                        <input type="text" id="new-prompt-title" placeholder="프롬프트 제목 (예: 월간 보고서 요약 요청)" class="px-3.5 py-2 text-sm bg-paper dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:border-crimson-600">
-                        <input type="text" id="new-prompt-tags" placeholder="태그 (쉼표로 구분, 예: 보고서, 검수)" class="px-3.5 py-2 text-sm bg-paper dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:border-crimson-600">
-                    </div>
-                    <textarea id="new-prompt-content" rows="4" placeholder="AI에게 지시할 프롬프트 내용을 입력하세요..." class="w-full px-3.5 py-2 text-sm bg-paper dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:border-crimson-600 mb-3"></textarea>
-                    <div class="flex justify-end gap-2">
-                        <button onclick="togglePromptForm()" class="px-4 py-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:underline">취소</button>
-                        <button onclick="saveNewPrompt()" class="px-4 py-1.5 text-xs font-bold bg-crimson-600 text-white rounded-lg hover:bg-crimson-700 transition-colors">저장하기</button>
-                    </div>
-                </div>
-
-                <!-- 프롬프트 카드 리스트 -->
-                <div id="prompt-list" class="grid grid-cols-1 md:grid-cols-3 gap-5">
-                    <!-- JS로 렌더링 -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ===================================================================
-             모듈 3: 미니 업무 자동화 실험실 (Sandbox)
-        ==================================================================== -->
-        <section id="module-sandbox" class="hidden fade-in">
-            <!-- 상단 보안 안내 배너 -->
-            <div class="mb-6 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 flex items-start gap-3">
-                <svg class="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-                </svg>
-                <div class="text-xs sm:text-sm text-amber-900 dark:text-amber-200 leading-relaxed">
-                    <strong class="font-bold">보안 안내:</strong> 가상의 더미 데이터로 자동화 원리를 테스트하는 공간입니다. <span class="underline font-semibold">실제 사내·고객 데이터는 절대 입력하지 마세요.</span>
-                </div>
-            </div>
-
-            <div class="pb-4 border-b-2 border-neutral-900 dark:border-neutral-100 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-                <div>
-                    <span class="text-xs font-bold tracking-wider text-crimson-600 uppercase">AUTOMATION SANDBOX #01</span>
-                    <h2 class="text-2xl font-black tracking-tight mt-1">가상 기준가(NAV) 자동 대사기</h2>
-                </div>
-                <p class="text-xs text-neutral-500 dark:text-neutral-400">CSV 형식: 펀드코드, 펀드명, 기준가, 순자산총액(억원)</p>
-            </div>
-
-            <!-- 좌우 CSV 입력 영역 -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5">
-                <div class="flex flex-col">
-                    <label for="csv-internal" class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-2 flex justify-between">
-                        <span>1. 내부 산출 기준가 (CSV)</span>
-                        <span class="text-neutral-400 font-normal">사무관리 시스템 기준</span>
-                    </label>
-                    <textarea id="csv-internal" rows="7" class="w-full p-3.5 text-xs font-mono leading-relaxed bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:border-crimson-600"></textarea>
-                </div>
-                <div class="flex flex-col">
-                    <label for="csv-trustee" class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-2 flex justify-between">
-                        <span>2. 수탁사/검증 기준가 (CSV)</span>
-                        <span class="text-neutral-400 font-normal">대사 대상 기준</span>
-                    </label>
-                    <textarea id="csv-trustee" rows="7" class="w-full p-3.5 text-xs font-mono leading-relaxed bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 rounded-xl focus:outline-none focus:border-crimson-600"></textarea>
-                </div>
-            </div>
-
-            <!-- 컨트롤 바 -->
-            <div class="flex flex-wrap items-center justify-between gap-4 p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl mb-8">
-                <div class="flex items-center gap-3">
-                    <label for="tolerance-input" class="text-xs font-bold text-neutral-700 dark:text-neutral-300">허용 오차 (Tolerance):</label>
-                    <input type="number" id="tolerance-input" value="0.05" step="0.01" min="0" class="w-24 px-3 py-1.5 text-sm font-mono bg-paper dark:bg-neutral-950 border border-neutral-300 dark:border-neutral-700 rounded-lg focus:outline-none focus:border-crimson-600">
-                    <span class="text-xs text-neutral-500">원 이하 단수 차이 허용</span>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <button onclick="resetSandboxSample()" class="px-4 py-2 text-xs font-semibold text-neutral-600 dark:text-neutral-300 border border-neutral-300 dark:border-neutral-700 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
-                        샘플 초기화
-                    </button>
-                    <button onclick="runNavReconciliation()" class="px-5 py-2 text-xs font-bold bg-crimson-600 text-white rounded-lg hover:bg-crimson-700 transition-colors shadow-sm">
-                        자동 대사 실행
-                    </button>
-                </div>
-            </div>
-
-            <!-- 대사 결과 영역 -->
-            <div id="sandbox-results" class="hidden space-y-6">
-                <!-- 요약 지표 카드 3개 -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl">
-                        <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">총 검증 펀드 수</div>
-                        <div id="kpi-total" class="text-2xl font-black font-mono mt-1">0건</div>
-                    </div>
-                    <div class="p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl">
-                        <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">정상 일치 (오차범위 포함)</div>
-                        <div id="kpi-normal" class="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">0건</div>
-                    </div>
-                    <div class="p-4 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl">
-                        <div class="text-xs font-medium text-neutral-500 dark:text-neutral-400">확인 필요 (불일치)</div>
-                        <div id="kpi-alert" class="text-2xl font-black font-mono text-crimson-600 mt-1">0건</div>
-                    </div>
-                </div>
-
-                <!-- 대사 결과 테이블 -->
-                <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl overflow-hidden">
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-neutral-50 dark:bg-neutral-800/60 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                                    <th class="py-3 px-4">펀드코드</th>
-                                    <th class="py-3 px-4">펀드명</th>
-                                    <th class="py-3 px-4 text-right">내부 기준가</th>
-                                    <th class="py-3 px-4 text-right">수탁사 기준가</th>
-                                    <th class="py-3 px-4 text-right">차이 (내부-수탁)</th>
-                                    <th class="py-3 px-4 text-center">상태</th>
-                                </tr>
-                            </thead>
-                            <tbody id="reconcile-table-body" class="divide-y divide-neutral-200 dark:divide-neutral-800 text-sm">
-                                <!-- JS로 렌더링 -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- AI 검토 메모 생성 버튼 및 출력 박스 -->
-                <div class="pt-2">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                            불일치 펀드 내역을 AI에게 전달하여 현업 담당자용 확인 체크리스트와 검토 메모 초안을 받아보세요.
-                        </p>
-                        <button id="btn-ai-memo" onclick="generateAiReviewMemo()" class="px-4 py-2.5 bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 text-xs font-bold rounded-lg hover:bg-crimson-600 dark:hover:bg-crimson-600 dark:hover:text-white transition-colors flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                            </svg>
-                            <span>불일치 건 AI 검토 메모 생성</span>
-                        </button>
-                    </div>
-
-                    <div id="ai-memo-output" class="hidden p-5 bg-white dark:bg-neutral-900 border-l-4 border-crimson-600 border-y border-r border-neutral-200 dark:border-neutral-800 rounded-r-xl shadow-sm">
-                        <!-- JS로 렌더링 -->
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- 푸터 -->
-    <footer class="border-t border-neutral-200 dark:border-neutral-800 py-6 mt-12">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
-            <div><strong class="text-neutral-800 dark:text-neutral-200">fin-ai</strong> · 금융 현업 담당자를 위한 개인 AI 워크스페이스 프로토타입</div>
-            <div>Powered by Gemini API · LocalStorage 기반 개인화 저장</div>
-        </div>
-    </footer>
-
-    <!-- 기사 상세 모달 -->
-    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="bg-paper dark:bg-[#1A1A1A] border border-neutral-200 dark:border-neutral-700 rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto shadow-2xl p-6 sm:p-8 relative fade-in">
-            <button onclick="closeArticleModal()" class="absolute top-5 right-5 p-2 rounded-lg text-neutral-400 hover:text-neutral-900 dark:hover:text-white hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors" aria-label="닫기">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
-            <div id="modal-content">
-                <!-- JS로 렌더링 -->
-            </div>
-        </div>
+  <main class="max-w-5xl mx-auto px-5 py-8">
+    <!-- 타이틀 & 카테고리 필터 -->
+    <div class="border-b-2 border-stone-900 dark:border-stone-100 pb-4 mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">오늘의 금융·AI 모닝 브리핑</h1>
+        <p class="text-xs text-stone-500 mt-1">기준가 검증 · 운용보고서 · 운용지원 현업 시각으로 엄선한 핵심 소식</p>
+      </div>
+      <div id="categoryTabs" class="flex flex-wrap gap-1.5 text-xs font-medium"></div>
     </div>
 
-    <script>
-        // =========================================================================
-        // 1. 초기 데이터 정의 (브리핑 기사, 추천 용어, 기본 프롬프트, 샘플 CSV)
-        // =========================================================================
-        const CATEGORIES = ['전체', 'AI 자동화', '금융규제', '자산운용·회계', '문서·보고서', '데이터·검증'];
+    <!-- 리드 스토리 영역 -->
+    <section id="leadSection" class="mb-10"></section>
 
-        const BRIEFING_ARTICLES = [
-            {
-                id: 'art-1',
-                isLead: true,
-                category: '자산운용·회계',
-                source: 'Financial Times Tech',
-                timeAgo: '3시간 전',
-                timestamp: 100,
-                importance: 10,
-                readTime: '약 2분',
-                title: '글로벌 자산운용사, AI 에이전트 기반 기준가(NAV) 이상치 자동 검증 도입…검수 시간 68% 단축',
-                subtitle: 'Global asset managers deploy AI agents for automated NAV anomaly detection, cutting review time by 68%',
-                tags: ['#기준가검증', '#AI에이전트', '#회계자동화', '#NAV'],
-                summary: '글로벌 대형 자산운용사들이 일일 펀드 기준가(NAV) 산출 과정에서 발생하는 이상치 탐지와 1차 원인 분석에 멀티 에이전트 AI를 도입했습니다. 기존 룰 기반(Rule-based) 검증이 놓치던 복합 배당락, 환율 급변동, 해외 주식 권리락 누락 등을 AI가 과거 이력과 시장 데이터를 교차 대조해 5분 내로 식별합니다.',
-                insight: '단순히 가격 등락률 임계치만 체크하던 기존 검증 화면에서 벗어나, AI가 "왜 이 펀드의 기준가가 1.8% 뛰었는지"를 종목별 기여도와 공시 자료까지 엮어 사유서 초안으로 올려주는 구조입니다. 현업 검증 담당자는 단순 대사보다 AI가 추려낸 상위 5% 예외 케이스의 최종 판단에 집중할 수 있게 됩니다.',
-                checkpoints: [
-                    '기존 기준가 검증 화면의 예외 알림(Alert) 중 단순 반복 확인 항목 분류하기',
-                    'AI 에이전트에게 넘길 입력 데이터(전일 대비 변동률, 주요 편입종목 등락, 환율) 명세화',
-                    '최종 승인(Sign-off)은 반드시 현업 담당자가 수행하는 Human-in-the-loop 통제선 유지'
-                ]
-            },
-            {
-                id: 'art-2',
-                isLead: false,
-                category: '문서·보고서',
-                source: 'InfoQ FinTech',
-                timeAgo: '5시간 전',
-                timestamp: 95,
-                importance: 9,
-                readTime: '약 2분',
-                title: 'LLM 구조화 출력(Structured Output)으로 PDF 투자설명서·운용보고서 수치 추출 정확도 99.2% 달성',
-                subtitle: 'Achieving 99.2% accuracy in extracting financial figures from PDF prospectuses using Structured Output',
-                tags: ['#구조화출력', '#운용보고서', '#PDF추출', '#JSON'],
-                summary: '비정형 PDF 문서에서 펀드 보수율, 수익률, 자산배분 비중을 추출할 때 발생하던 기존 OCR 오류를 LLM의 JSON 스키마 강제 출력(Structured Output) 기능으로 획기적으로 줄인 사례가 공개되었습니다. 표(Table)가 여러 페이지에 걸쳐 끊어져 있어도 문맥을 유지하며 정확히 파싱합니다.',
-                insight: '분기별 자산운용보고서나 투자설명서 개정 시, 시스템 DB 수치와 최종 PDF 문구 간의 교차 검수(대사) 업무에 즉시 응용할 수 있는 기술입니다. 사람이 눈으로 대조하던 표 수치를 JSON으로 뽑아 엑셀과 1초 만에 비교할 수 있습니다.',
-                checkpoints: [
-                    '반복적으로 검수하는 보고서 양식의 핵심 항목을 JSON 필드(키-값)로 정의해 보기',
-                    '추출된 수치의 합계가 100%인지 코드로 2차 검증하는 로직 결합'
-                ]
-            },
-            {
-                id: 'art-3',
-                isLead: false,
-                category: '금융규제',
-                source: '금융IT 데일리',
-                timeAgo: '6시간 전',
-                timestamp: 90,
-                importance: 8,
-                readTime: '약 1분',
-                title: '금융당국, 금융권 AI 모델 내부통제 및 검증 가이드라인 개정안 발표',
-                subtitle: 'Financial regulators release updated guidelines on internal controls and validation for AI models',
-                tags: ['#금융규제', '#내부통제', '#AI거버넌스', '#검증팀'],
-                summary: '금융당국이 생성형 AI를 업무에 도입하는 금융회사 및 사무관리사를 대상으로 데이터 보안, 환각(Hallucination) 통제, 감사 추적(Audit Trail) 기록 의무를 구체화한 가이드라인 개정안을 발표했습니다. 특히 고객 자산 평가 및 대외 보고서 작성 영역은 고위험군으로 분류되어 독립적인 검증 절차가 요구됩니다.',
-                insight: '15년 이상 검증팀과 현업에서 내부통제와 대사 프로세스를 다뤄온 전문가의 가치가 가장 높아지는 대목입니다. 개발팀이 만든 AI 자동화 도구가 규제 요건(로깅, 오차 통제, 수동 개입 가능 여부)을 충족하는지 심사하는 역할이 필수적입니다.',
-                checkpoints: [
-                    '사내 AI 도입 시 개인정보·실제 펀드 원장 데이터의 외부 API 전송 차단 원칙 준수',
-                    'AI가 생성한 보고서 문구나 검증 결과에 대한 담당자 검토 이력(로그) 보존 방안 마련'
-                ]
-            },
-            {
-                id: 'art-4',
-                isLead: false,
-                category: '데이터·검증',
-                source: 'TechCrunch',
-                timeAgo: '8시간 전',
-                timestamp: 85,
-                importance: 8,
-                readTime: '약 2분',
-                title: '파이썬 몰라도 엑셀 두 개 자동 대사: 자연어 기반 데이터 검증 워크플로우 확산',
-                subtitle: 'No Python required: Natural language data reconciliation workflows gain traction in back-office',
-                tags: ['#엑셀대사', '#노코드', '#데이터검증', '#파이썬'],
-                summary: '백오피스 실무자들이 코딩 문법을 배우는 대신, 자연어로 대사 조건(매칭 키, 허용 오차, 예외 규칙)을 작성하면 AI가 파이썬(Pandas) 스크립트를 즉석에서 생성·실행해 차이 리포트를 뽑아주는 워크플로우가 빠르게 확산되고 있습니다.',
-                insight: '직접 코드를 짜지 못해도 "펀드코드 기준으로 내부 원장과 수탁사 엑셀을 매칭하고, 소수점 0.05원 초과 차이만 빨간색으로 추려줘"처럼 명확하게 명세화할 수 있다면 누구나 자동화 도구를 만들 수 있습니다.',
-                checkpoints: [
-                    '현재 수작업으로 VLOOKUP을 돌리는 대사 업무 1건을 선정해 규칙을 글로 적어보기',
-                    '가상의 더미 CSV 파일로 AI가 짠 파이썬 대사 스크립트 정확도 테스트하기'
-                ]
-            },
-            {
-                id: 'art-5',
-                isLead: false,
-                category: 'AI 자동화',
-                source: 'Anthropic & Google Dev',
-                timeAgo: '11시간 전',
-                timestamp: 80,
-                importance: 7,
-                readTime: '약 2분',
-                title: '금융 수치 계산에서 LLM 환각 막는 법: 코드 인터프리터 결합 패턴(Tool Use)',
-                subtitle: 'Preventing LLM hallucinations in financial math via Tool Use and Code Interpreter patterns',
-                tags: ['#ToolUse', '#환각방지', '#회계계산', '#정확도'],
-                summary: '언어 모델(LLM)은 본질적으로 확률 기반 텍스트 생성기이므로 복잡한 가중평균이나 복리 계산을 암산시키면 오차가 발생합니다. 이를 해결하기 위해 LLM은 계산식만 작성하고 실제 연산은 내장 계산기나 파이썬 엔진에 위임하는 Tool Use 패턴이 금융권 표준으로 자리 잡았습니다.',
-                insight: '현업에서 AI에게 기준가나 수익률 숫자를 직접 계산하라고 시키면 위험합니다. 대신 "계산은 파이썬 코드로 수행하고, 너는 그 결과표를 보고 운용지원팀에 보낼 요약 메일만 써줘"라고 역할을 분리하는 것이 핵심 노하우입니다.',
-                checkpoints: [
-                    '수치 집계·합산은 엑셀/코드에 맡기고, AI는 패턴 해석과 문서 초안 작성에 활용하기',
-                    'AI 답변에 포함된 숫자는 반드시 원천 데이터와 1:1 대사하는 습관 유지'
-                ]
-            },
-            {
-                id: 'art-6',
-                isLead: false,
-                category: 'AI 자동화',
-                source: 'K-FinTech Brief',
-                timeAgo: '14시간 전',
-                timestamp: 75,
-                importance: 7,
-                readTime: '약 1분',
-                title: '수탁사·사무관리사 간 전문(EDI) 불일치 자동 분류 및 사유서 초안 생성 사례',
-                subtitle: 'Automating EDI mismatch classification and memo drafting between trustees and fund administrators',
-                tags: ['#운용지원', '#EDI전문', '#사유서자동화', '#백오피스'],
-                summary: '국내 한 자산운용 지원 부서에서 매일 수백 건씩 발생하는 수탁사 간 매매·결제 전문 불일치 내역을 AI로 자동 분류(단수차이, 환율적용시점차이, 종목코드오류 등)하고 담당자별 확인 요청 메일 초안을 자동 생성하는 파일럿을 성공적으로 마쳤습니다.',
-                insight: '운용지원 시스템 운영 시 가장 피로도가 높은 '불일치 유형 분류 및 유관부서 커뮤니케이션' 시간을 크게 줄여줍니다. 과거 6개월 치 불일치 처리 이력을 예시(Few-shot)로 주면 분류 정확도가 90% 이상으로 올라갑니다.',
-                checkpoints: [
-                    '자주 발생하는 전문 불일치 사유 TOP 5를 표준 카테고리로 정리해 두기',
-                    '유관부서 확인 요청 메일 템플릿을 프롬프트 노트에 저장해 재사용하기'
-                ]
-            }
-        ];
+    <!-- 나머지 기사 3단 그리드 -->
+    <section id="gridSection" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></section>
 
-        const PRESET_TERMS = {
-            'RAG (검색증강생성)': {
-                term: 'RAG (Retrieval-Augmented Generation, 검색증강생성)',
-                concept: 'AI가 머릿속 기억(학습 데이터)에만 의존해 답하지 않고, 답변하기 직전에 우리 회사의 최신 규정집이나 문서를 먼저 검색해 참고한 뒤 답을 만드는 기술입니다.',
-                analogy: '신입 사원에게 외워서 답하라고 하지 않고, "기준가 산출 업무 매뉴얼과 최신 금융위 유권해석집을 펼쳐서 해당 조항을 찾아보고 답변해"라고 시키는 것과 같습니다.',
-                useCase: '사내 회계처리 지침서나 펀드 신탁계약서 PDF를 연결해 두고, "이 펀드의 해외 배당금 원천징수 처리 기준이 뭐야?"라고 물어보면 정확한 페이지와 함께 답변받기.'
-            },
-            'AI 에이전트': {
-                term: 'AI 에이전트 (AI Agent)',
-                concept: '단순히 질문에 한 번 답하고 끝나는 챗봇이 아니라, 목표를 주면 스스로 계획을 세우고 필요한 도구(검색, 계산기, 엑셀 등)를 여러 번 사용해 일을 끝까지 처리하는 자율형 AI입니다.',
-                analogy: '단순 계산기가 아니라, "오늘 기준가 이상치 확인해 줘"라고 지시하면 스스로 1) 데이터 조회 -> 2) 전일 대비 비교 -> 3) 공시 검색 -> 4) 사유서 초안 작성까지 알아서 해오는 유능한 대리급 실무자입니다.',
-                useCase: '매일 아침 8시에 자동으로 수탁사 전문과 내부 기준가를 대사하고, 0.05원 이상 차이 나는 펀드만 골라 원인 후보를 정리해 메신저로 보고하게 만들기.'
-            },
-            'Structured Output (JSON)': {
-                term: 'Structured Output (구조화 출력 / JSON)',
-                concept: 'AI가 줄글로 장황하게 대답하는 대신, 우리가 미리 정해둔 표(엑셀 열)와 같은 엄격한 데이터 형식(JSON)으로만 딱 떨어지게 답변하도록 강제하는 기능입니다.',
-                analogy: '유관부서에 자유 양식으로 메일을 받지 않고, 정해진 표준 엑셀 양식(펀드코드, 금액, 사유코드)에 맞춰 빈칸만 채워 보내도록 강제해 시스템에 바로 업로드할 수 있게 하는 것과 같습니다.',
-                useCase: '수십 페이지짜리 운용보고서 PDF에서 펀드명, 설정일, 수익률, 보수율만 정확히 뽑아내어 사내 검증 DB와 자동 비교할 때 필수적으로 사용합니다.'
-            },
-            'MCP (모델 컨텍스트 프로토콜)': {
-                term: 'MCP (Model Context Protocol)',
-                concept: 'AI 모델이 사내 DB, 엑셀, 슬랙, 구글 드라이브 등 다양한 외부 시스템과 손쉽게 데이터를 주고받을 수 있도록 만든 '표준 연결 규격(USB-C 포트)'입니다.',
-                analogy: '과거에는 수탁사마다 제각각인 전문(EDI) 양식을 일일이 개발해 연동해야 했다면, 모든 기관이 하나의 표준 전문 포맷으로 통일해 플러그만 꽂으면 바로 통신하게 만든 표준입니다.',
-                useCase: '별도의 복잡한 인터페이스 개발 없이, AI 비서가 내 PC의 특정 폴더에 있는 더미 CSV 파일이나 사내 위키 문서를 안전하게 읽어와 분석하도록 연결할 때 쓰입니다.'
-            },
-            'Tool Use (도구 호출)': {
-                term: 'Tool Use (도구 호출 / Function Calling)',
-                concept: 'AI가 스스로 하기 어려운 정확한 수학 계산이나 실시간 환율 조회 등을 직접 추측하지 않고, 외부 프로그램(계산기, 파이썬, API)을 호출해 정확한 결과값을 받아오는 기능입니다.',
-                analogy: '회계 담당자가 암산으로 펀드 순자산총액을 계산하지 않고, 공학용 계산기나 ERP 시스템 조회 기능을 눌러 정확한 숫자를 확인한 뒤 보고서에 적는 것과 같습니다.',
-                useCase: '기준가 변동률이나 가중평균 수익률 계산 시 AI의 환각(계산 실수)을 원천 차단하기 위해 실제 연산은 파이썬 코드에 맡기고 해석만 AI가 담당하게 합니다.'
-            },
-            '프롬프트 체이닝': {
-                term: '프롬프트 체이닝 (Prompt Chaining)',
-                concept: '복잡한 업무를 AI에게 한 번에 다 시키지 않고, 1단계 결과를 2단계 입력으로 넘기는 식으로 작업을 여러 단계로 쪼개어 순차적으로 처리하는 기법입니다.',
-                analogy: '기준가 검증을 한 번에 끝내지 않고 [1단계: 종목별 평가금액 대사 -> 2단계: 미수금/미지급금 확인 -> 3단계: 최종 기준가 확정]처럼 결재·검증 파이프라인을 나누는 것과 같습니다.',
-                useCase: '1단계에서 보고서 PDF의 수치를 추출하고, 2단계에서 전월 데이터와 비교해 변동폭이 큰 항목을 찾고, 3단계에서 경영진 요약 문구를 작성하도록 나누면 정확도가 급상승합니다.'
-            }
+    <!-- 로딩/에러 메시지 -->
+    <div id="statusMsg" class="text-center py-16 text-stone-500 text-sm hidden"></div>
+  </main>
+
+  <!-- 상세 보기 모달 -->
+  <div id="modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white dark:bg-stone-900 max-w-2xl w-full rounded-xl shadow-xl border border-stone-200 dark:border-stone-800 p-6 sm:p-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-start gap-4 mb-4">
+        <div class="text-xs font-semibold text-rose-600" id="mMeta"></div>
+        <button id="mClose" class="text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 text-xl leading-none">&times;</button>
+      </div>
+      <h2 id="mTitle" class="text-xl sm:text-2xl font-bold leading-snug mb-4"></h2>
+      <p id="mSummary" class="text-stone-700 dark:text-stone-300 leading-relaxed text-sm sm:text-base mb-6"></p>
+
+      <div class="border-l-4 border-rose-600 bg-rose-50/60 dark:bg-rose-950/30 p-4 rounded-r mb-6">
+        <div class="text-xs font-bold tracking-wider text-rose-700 dark:text-rose-400 mb-1">현업 적용 INSIGHT</div>
+        <p id="mInsight" class="text-sm text-stone-800 dark:text-stone-200 leading-relaxed"></p>
+      </div>
+
+      <div class="mb-6">
+        <div class="text-xs font-bold text-stone-500 uppercase tracking-wider mb-2">실무 체크포인트</div>
+        <ul id="mCheckpoints" class="list-disc pl-5 space-y-1.5 text-sm text-stone-700 dark:text-stone-300"></ul>
+      </div>
+
+      <div class="flex justify-between items-center pt-4 border-t border-stone-200 dark:border-stone-800">
+        <button id="mBookmark" class="text-xs px-3 py-1.5 rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"></button>
+        <a id="mUrl" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-4 py-2 rounded bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90">
+          원문 기사 보기 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allArticles = [];
+    let currentCat = '전체';
+    const categories = ['전체', '금융규제', '자산운용', 'AI자동화', '테크트렌드', '북마크'];
+    const getStore = (k) => JSON.parse(localStorage.getItem(k) || '[]');
+    const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    // 다크모드 토글
+    const darkToggle = document.getElementById('darkToggle');
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    darkToggle.onclick = () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    };
+
+    function renderTabs() {
+      const el = document.getElementById('categoryTabs');
+      el.innerHTML = categories.map(cat => `
+        <button onclick="selectCategory('${cat}')"
+          class="px-3 py-1 rounded-full transition ${
+            currentCat === cat
+              ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900'
+              : 'bg-stone-200/70 text-stone-700 dark:bg-stone-800 dark:text-stone-300 hover:bg-stone-300 dark:hover:bg-stone-700'
+          }">${cat}</button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      currentCat = cat;
+      renderTabs();
+      renderArticles();
+    }
+
+    function renderArticles() {
+      const bookmarks = getStore('fin_bookmarks');
+      const reads = getStore('fin_reads');
+      const leadSec = document.getElementById('leadSection');
+      const gridSec = document.getElementById('gridSection');
+      const statusMsg = document.getElementById('statusMsg');
+
+      let filtered = allArticles;
+      if (currentCat === '북마크') {
+        filtered = allArticles.filter(a => bookmarks.includes(a.url));
+      } else if (currentCat !== '전체') {
+        filtered = allArticles.filter(a => a.category === currentCat);
+      }
+
+      if (filtered.length === 0) {
+        leadSec.innerHTML = '';
+        gridSec.innerHTML = '';
+        statusMsg.textContent = '해당 카테고리에 표시할 기사가 없습니다.';
+        statusMsg.classList.remove('hidden');
+        return;
+      }
+      statusMsg.classList.add('hidden');
+
+      const lead = (currentCat === '전체') ? (filtered.find(a => a.is_lead) || filtered[0]) : null;
+      const others = lead ? filtered.filter(a => a !== lead) : filtered;
+
+      if (lead) {
+        const isRead = reads.includes(lead.url);
+        leadSec.innerHTML = `
+          <article onclick="openModal(${lead.id})" class="cursor-pointer group border-b border-stone-300 dark:border-stone-800 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7">
+              <div class="text-xs font-bold tracking-wider text-rose-600 mb-2">LEAD STORY · 오늘의 주요 픽</div>
+              <div class="text-xs text-stone-500 mb-2">${lead.category} / ${lead.source} ${isRead ? '· 읽음' : ''}</div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug group-hover:underline">${lead.title_ko}</h2>
+            </div>
+            <div class="lg:col-span-5 lg:border-l lg:border-stone-200 dark:lg:border-stone-800 lg:pl-6">
+              <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-4">${lead.summary}</p>
+              <div class="border-l-2 border-rose-600 pl-3 py-1 bg-rose-50/50 dark:bg-rose-950/20">
+                <div class="text-[11px] font-bold text-rose-600 mb-0.5">INSIGHT</div>
+                <p class="text-xs text-stone-800 dark:text-stone-200 leading-relaxed">${lead.insight}</p>
+              </div>
+            </div>
+          </article>
+        `;
+      } else {
+        leadSec.innerHTML = '';
+      }
+
+      gridSec.innerHTML = others.map(a => {
+        const isRead = reads.includes(a.url);
+        const isBm = bookmarks.includes(a.url);
+        return `
+          <article onclick="openModal(${a.id})" class="cursor-pointer group bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg p-5 flex flex-col justify-between hover:border-stone-400 dark:hover:border-stone-600 transition">
+            <div>
+              <div class="flex justify-between items-center text-xs text-stone-500 mb-2">
+                <span><strong class="text-stone-800 dark:text-stone-200">${a.category}</strong> / ${a.source}</span>
+                <span>${isBm ? '★' : ''} ${isRead ? '읽음' : ''}</span>
+              </div>
+              <h3 class="text-lg font-bold leading-snug mb-2.5 group-hover:underline">${a.title_ko}</h3>
+              <p class="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed mb-4 line-clamp-3">${a.summary}</p>
+            </div>
+            <div class="border-t border-stone-100 dark:border-stone-800 pt-3">
+              <div class="text-[11px] font-bold text-rose-600 mb-1">INSIGHT</div>
+              <p class="text-xs text-stone-700 dark:text-stone-300 line-clamp-2">${a.insight}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openModal(id) {
+      const a = allArticles.find(x => x.id === id);
+      if (!a) return;
+
+      // 읽음 처리
+      const reads = getStore('fin_reads');
+      if (!reads.includes(a.url)) {
+        reads.push(a.url);
+        setStore('fin_reads', reads);
+      }
+
+      document.getElementById('mMeta').textContent = `${a.category} · ${a.source}`;
+      document.getElementById('mTitle').textContent = a.title_ko;
+      document.getElementById('mSummary').textContent = a.summary;
+      document.getElementById('mInsight').textContent = a.insight;
+      document.getElementById('mCheckpoints').innerHTML = (a.checkpoints || []).map(c => `<li>${c}</li>`).join('');
+      document.getElementById('mUrl').href = a.url;
+
+      const updateBmBtn = () => {
+        const bms = getStore('fin_bookmarks');
+        const isBm = bms.includes(a.url);
+        const btn = document.getElementById('mBookmark');
+        btn.textContent = isBm ? '★ 북마크 해제' : '☆ 북마크 저장';
+        btn.onclick = () => {
+          const next = isBm ? bms.filter(u => u !== a.url) : [...bms, a.url];
+          setStore('fin_bookmarks', next);
+          updateBmBtn();
+          renderArticles();
         };
-
-        const DEFAULT_PROMPTS = [
-            {
-                id: 'prm-1',
-                title: '기준가 변동 사유서 초안 작성',
-                tags: ['기준가검증', '사유서', '운용지원'],
-                content: '너는 자산운용 사무관리 회사의 15년 차 기준가 검증 전문가야. 아래의 가상 펀드 기준가 변동 내역을 바탕으로 운용사와 수탁사에 공유할 간결하고 전문적인 [기준가 변동 사유서 초안]을 작성해 줘.\n\n- 포함 항목: 1) 변동 개요, 2) 주요 원인(배당락/환율/종목등락), 3) 기준가 적정성 검증 결론\n- 톤앤매너: 객관적, 간결한 개조식\n- 데이터: [여기에 가상 변동 데이터 입력]'
-            },
-            {
-                id: 'prm-2',
-                title: '운용보고서 수치·문구 교차 검수',
-                tags: ['보고서', '검수', '문서자동화'],
-                content: '아래 제공되는 [A: 시스템 산출 수치표]와 [B: 운용보고서 본문 초안]을 교차 검수해 줘.\n\n1. 본문에 언급된 수익률, 자산배분 비중, 설정액이 수치표와 일치하는지 1:1 대조해 줘.\n2. 불일치하거나 오해의 소지가 있는 문구(예: 상승을 하락으로 오기)를 표로 정리해 줘.\n3. 이상이 없다면 "검수 완료: 특이사항 없음"이라고 답해 줘.'
-            },
-            {
-                id: 'prm-3',
-                title: '엑셀 대사 파이썬 스크립트 요청',
-                tags: ['엑셀대사', '파이썬', '자동화'],
-                content: '나는 파이썬 초보자야. 두 개의 엑셀 파일(internal.xlsx, trustee.xlsx)을 비교하는 파이썬(pandas) 코드를 짜줘.\n\n- 매칭 기준 열: "펀드코드"\n- 비교 대상 열: "기준가"\n- 조건: 두 값의 절대값 차이가 0.05를 초과하면 "확인필요", 0 초과 0.05 이하면 "오차범위내", 0이면 "정상"으로 상태 열을 추가해 줘.\n- 결과를 result_diff.xlsx로 저장하고, 코드 각 줄마다 한국어 주석을 달아줘.'
-            }
-        ];
-
-        const SAMPLE_INTERNAL_CSV = `펀드코드,펀드명,기준가,순자산총액
-KR5101,글로벌AI테크증권자투자신탁(주식),1245.68,542.3
-KR5102,코리아배당성장증권투자신탁(주식),982.40,318.5
-KR5103,미국단기국채채권형펀드(H),1012.15,890.0
-KR5104,아시아인프라혼합자산펀드,1105.90,215.4
-KR5105,ESG그린에너지주식형자펀드,876.32,144.8
-KR5106,유럽우량회사채증권투자신탁,1034.50,410.2`;
-
-        const SAMPLE_TRUSTEE_CSV = `펀드코드,펀드명,기준가,순자산총액
-KR5101,글로벌AI테크증권자투자신탁(주식),1245.68,542.3
-KR5102,코리아배당성장증권투자신탁(주식),969.95,314.5
-KR5103,미국단기국채채권형펀드(H),1012.14,890.0
-KR5104,아시아인프라혼합자산펀드,1105.90,215.4
-KR5105,ESG그린에너지주식형자펀드,876.32,144.8
-KR5106,유럽우량회사채증권투자신탁,1034.50,410.2`;
-
-        // =========================================================================
-        // 2. 앱 상태 관리 (LocalStorage 연동)
-        // =========================================================================
-        let state = {
-            activeTab: 'briefing',
-            subtab: 'today',
-            selectedCategory: '전체',
-            searchQuery: '',
-            bookmarks: JSON.parse(localStorage.getItem('finai_bookmarks') || '[]'),
-            readArticles: JSON.parse(localStorage.getItem('finai_read_articles') || '[]'),
-            prompts: JSON.parse(localStorage.getItem('finai_prompts') || 'null') || DEFAULT_PROMPTS,
-            lastReconcileDiscrepancies: []
-        };
-
-        // =========================================================================
-        // 3. Gemini API 호출 유틸리티 (Exponential Backoff 적용)
-        // =========================================================================
-        const apiKey = ""; // Canvas 런타임에서 자동 주입
-
-        async function callGeminiAPI(payload, maxRetries = 3) {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            let delay = 1000;
-
-            for (let attempt = 0; attempt <= maxRetries; attempt++) {
-                try {
-                    const response = await fetch(url, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        if (response.status === 429 || response.status >= 500) {
-                            throw new Error(`HTTP ${response.status}`);
-                        }
-                        const errData = await response.json().catch(() => ({}));
-                        throw new Error(errData.error?.message || `요청 실패 (${response.status})`);
-                    }
-
-                    const data = await response.json();
-                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-                    if (!text) throw new Error('응답 내용이 비어 있습니다.');
-                    return text;
-                } catch (error) {
-                    if (attempt === maxRetries) {
-                        throw error;
-                    }
-                    await new Promise(resolve => setTimeout(resolve, delay));
-                    delay *= 2;
-                }
-            }
-        }
-
-        // =========================================================================
-        // 4. UI 헬퍼 (토스트, 다크모드, 탭 전환, 클립보드 복사)
-        // =========================================================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgClass = type === 'error'
-                ? 'bg-crimson-600 text-white'
-                : 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900';
-            toast.className = `${bgClass} px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto fade-in`;
-            toast.textContent = message;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.3s ease';
-                setTimeout(() => toast.remove(), 300);
-            }, 2600);
-        }
-
-        function initTheme() {
-            const savedTheme = localStorage.getItem('finai_dark_mode');
-            if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-                document.documentElement.classList.add('dark');
-            } else {
-                document.documentElement.classList.remove('dark');
-            }
-        }
-
-        document.getElementById('theme-toggle').addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('finai_dark_mode', isDark ? 'dark' : 'light');
-        });
-
-        function switchTab(tabName) {
-            state.activeTab = tabName;
-            ['briefing', 'translator', 'sandbox'].forEach(t => {
-                const section = document.getElementById(`module-${t}`);
-                const btn = document.getElementById(`tab-btn-${t}`);
-                if (t === tabName) {
-                    section.classList.remove('hidden');
-                    btn.classList.add('border-neutral-900', 'dark:border-white', 'text-neutral-900', 'dark:text-white', 'font-bold');
-                    btn.classList.remove('border-transparent', 'text-neutral-500', 'dark:text-neutral-400', 'font-medium');
-                } else {
-                    section.classList.add('hidden');
-                    btn.classList.remove('border-neutral-900', 'dark:border-white', 'text-neutral-900', 'dark:text-white', 'font-bold');
-                    btn.classList.add('border-transparent', 'text-neutral-500', 'dark:text-neutral-400', 'font-medium');
-                }
-            });
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function copyTextToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('프롬프트가 클립보드에 복사되었습니다.');
-            } catch (err) {
-                showToast('복사에 실패했습니다.', 'error');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // =========================================================================
-        // 5. 모듈 1: 모닝 브리핑 렌더링 및 상호작용
-        // =========================================================================
-        function renderCategoryFilters() {
-            const container = document.getElementById('category-filters');
-            container.innerHTML = CATEGORIES.map(cat => {
-                const isActive = state.selectedCategory === cat;
-                return `
-                    <button 
-                        onclick="selectCategory('${cat}')"
-                        class="px-3 py-1 text-xs rounded-full transition-colors whitespace-nowrap ${
-                            isActive 
-                                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold' 
-                                : 'text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 font-medium'
-                        }"
-                    >
-                        ${cat}
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function selectCategory(cat) {
-            state.selectedCategory = cat;
-            renderCategoryFilters();
-            renderBriefing();
-        }
-
-        function setBriefingSubtab(subtab) {
-            state.subtab = subtab;
-            const todayBtn = document.getElementById('subtab-today');
-            const bmBtn = document.getElementById('subtab-bookmarks');
-            if (subtab === 'today') {
-                todayBtn.className = 'font-bold text-neutral-900 dark:text-white border-b-2 border-neutral-900 dark:border-white pb-1 -mb-1';
-                bmBtn.className = 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white pb-1 -mb-1 border-b-2 border-transparent';
-            } else {
-                bmBtn.className = 'font-bold text-neutral-900 dark:text-white border-b-2 border-neutral-900 dark:border-white pb-1 -mb-1';
-                todayBtn.className = 'font-medium text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white pb-1 -mb-1 border-b-2 border-transparent';
-            }
-            renderBriefing();
-        }
-
-        function toggleBookmark(id, event) {
-            if (event) event.stopPropagation();
-            const idx = state.bookmarks.indexOf(id);
-            if (idx > -1) {
-                state.bookmarks.splice(idx, 1);
-                showToast('북마크에서 제거되었습니다.');
-            } else {
-                state.bookmarks.push(id);
-                showToast('북마크에 저장되었습니다.');
-            }
-            localStorage.setItem('finai_bookmarks', JSON.stringify(state.bookmarks));
-            updateCounts();
-            renderBriefing();
-        }
-
-        function updateCounts() {
-            document.getElementById('count-today').textContent = BRIEFING_ARTICLES.length;
-            document.getElementById('count-bookmarks').textContent = state.bookmarks.length;
-        }
-
-        function resetBriefingFilters() {
-            state.selectedCategory = '전체';
-            state.searchQuery = '';
-            state.subtab = 'today';
-            document.getElementById('global-search').value = '';
-            setBriefingSubtab('today');
-            renderCategoryFilters();
-            renderBriefing();
-        }
-
-        function getFilteredArticles() {
-            const sortBy = document.getElementById('sort-select').value;
-            const q = state.searchQuery.trim().toLowerCase();
-
-            let list = BRIEFING_ARTICLES.filter(art => {
-                if (state.subtab === 'bookmarks' && !state.bookmarks.includes(art.id)) return false;
-                if (state.selectedCategory !== '전체' && art.category !== state.selectedCategory) return false;
-                if (q) {
-                    const haystack = `${art.title} ${art.subtitle} ${art.category} ${art.source} ${art.summary} ${art.tags.join(' ')}`.toLowerCase();
-                    if (!haystack.includes(q)) return false;
-                }
-                return true;
-            });
-
-            list.sort((a, b) => {
-                if (sortBy === 'latest') return b.timestamp - a.timestamp;
-                return b.importance - a.importance;
-            });
-
-            return list;
-        }
-
-        function renderBriefing() {
-            const articles = getFilteredArticles();
-            const leadContainer = document.getElementById('lead-story-container');
-            const gridContainer = document.getElementById('articles-grid');
-            const emptyState = document.getElementById('empty-briefing');
-
-            if (articles.length === 0) {
-                leadContainer.innerHTML = '';
-                gridContainer.innerHTML = '';
-                gridContainer.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            gridContainer.classList.remove('hidden');
-
-            // 첫 번째 기사를 LEAD STORY로, 나머지를 3단 카드로 배치
-            const lead = articles[0];
-            const rest = articles.slice(1);
-            const isLeadBookmarked = state.bookmarks.includes(lead.id);
-            const isLeadRead = state.readArticles.includes(lead.id);
-
-            leadContainer.innerHTML = `
-                <article onclick="openArticleModal('${lead.id}')" class="group cursor-pointer grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 py-4">
-                    <!-- 좌측: 헤드라인 -->
-                    <div class="lg:col-span-6 flex flex-col justify-between">
-                        <div>
-                            <div class="text-[11px] font-bold tracking-widest text-crimson-600 uppercase mb-2.5">
-                                LEAD STORY · 오늘의 주요 픽
-                            </div>
-                            <div class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3">
-                                <span class="font-bold text-neutral-800 dark:text-neutral-200">${lead.category}</span>
-                                <span>/</span>
-                                <span>${lead.source}</span>
-                                <span>·</span>
-                                <span>${lead.timeAgo}</span>
-                                ${isLeadRead ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">· 읽음</span>' : ''}
-                            </div>
-                            <h2 class="text-2xl sm:text-3xl font-black leading-snug tracking-tight text-neutral-900 dark:text-white group-hover:text-crimson-600 transition-colors">
-                                ${lead.title}
-                            </h2>
-                            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-2.5 font-normal">
-                                ${lead.subtitle}
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 mt-5 text-xs text-neutral-500 dark:text-neutral-400">
-                            ${lead.tags.map(t => `<span>${t}</span>`).join('')}
-                        </div>
-                    </div>
-
-                    <!-- 우측: 요약 + 현업 적용 INSIGHT -->
-                    <div class="lg:col-span-6 lg:border-l border-neutral-200 dark:border-neutral-800 lg:pl-8 flex flex-col justify-between">
-                        <div>
-                            <p class="text-sm sm:text-[15px] leading-relaxed text-neutral-700 dark:text-neutral-300 mb-5">
-                                ${lead.summary}
-                            </p>
-                            <div class="border-l-2 border-crimson-600 pl-4 py-1 bg-crimson-50/40 dark:bg-crimson-600/10 rounded-r-lg pr-3">
-                                <div class="text-[11px] font-bold tracking-wider text-crimson-600 uppercase mb-1">
-                                    현업 적용 INSIGHT
-                                </div>
-                                <p class="text-xs sm:text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 font-medium">
-                                    ${lead.insight}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center justify-between mt-6 pt-3 border-t border-neutral-100 dark:border-neutral-800/80 text-xs">
-                            <button onclick="toggleBookmark('${lead.id}', event)" class="flex items-center gap-1.5 font-medium ${isLeadBookmarked ? 'text-crimson-600' : 'text-neutral-500 hover:text-neutral-900 dark:hover:text-white'}">
-                                <svg class="w-4 h-4" fill="${isLeadBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
-                                </svg>
-                                <span>${isLeadBookmarked ? '북마크됨' : '북마크'}</span>
-                            </button>
-                            <span class="font-bold text-neutral-800 dark:text-neutral-200 group-hover:text-crimson-600 flex items-center gap-1">
-                                상세 보기
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
-                                </svg>
-                            </span>
-                        </div>
-                    </div>
-                </article>
-            `;
-
-            if (rest.length === 0) {
-                gridContainer.innerHTML = '';
-                gridContainer.classList.add('hidden');
-                return;
-            }
-
-            gridContainer.innerHTML = rest.map(art => {
-                const isBm = state.bookmarks.includes(art.id);
-                const isRead = state.readArticles.includes(art.id);
-                return `
-                    <article onclick="openArticleModal('${art.id}')" class="group cursor-pointer flex flex-col justify-between pb-6 border-b border-neutral-200 dark:border-neutral-800 lg:border-b-0">
-                        <div>
-                            <div class="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 mb-2.5">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="font-bold text-neutral-800 dark:text-neutral-200">${art.category}</span>
-                                    <span>/</span>
-                                    <span>${art.source}</span>
-                                    <span>·</span>
-                                    <span>${art.timeAgo}</span>
-                                    ${isRead ? '<span class="text-emerald-600 dark:text-emerald-400 font-semibold">· 읽음</span>' : ''}
-                                </div>
-                                <button onclick="toggleBookmark('${art.id}', event)" class="p-1 ${isBm ? 'text-crimson-600' : 'text-neutral-400 hover:text-neutral-900 dark:hover:text-white'}" aria-label="북마크">
-                                    <svg class="w-4 h-4" fill="${isBm ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
-                                    </svg>
-                                </button>
-                            </div>
-                            <h3 class="text-lg font-extrabold leading-snug text-neutral-900 dark:text-white group-hover:text-crimson-600 transition-colors">
-                                ${art.title}
-                            </h3>
-                            <p class="text-xs text-neutral-400 dark:text-neutral-500 mt-1.5 truncate">
-                                ${art.subtitle}
-                            </p>
-                            <p class="text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 mt-3 line-clamp-3">
-                                ${art.summary}
-                            </p>
-                        </div>
-
-                        <div class="flex items-center justify-between mt-5 pt-3 border-t border-neutral-100 dark:border-neutral-800/70 text-xs text-neutral-500 dark:text-neutral-400">
-                            <span>${art.readTime}</span>
-                            <span class="font-semibold text-neutral-700 dark:text-neutral-300 group-hover:text-crimson-600">상세 보기 →</span>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        function openArticleModal(id) {
-            const art = BRIEFING_ARTICLES.find(a => a.id === id);
-            if (!art) return;
-
-            // 읽음 처리 저장
-            if (!state.readArticles.includes(id)) {
-                state.readArticles.push(id);
-                localStorage.setItem('finai_read_articles', JSON.stringify(state.readArticles));
-                renderBriefing();
-            }
-
-            const isBm = state.bookmarks.includes(art.id);
-            const modalContent = document.getElementById('modal-content');
-            modalContent.innerHTML = `
-                <div class="flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 mb-3">
-                    <span class="px-2 py-0.5 rounded bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 font-bold">${art.category}</span>
-                    <span>${art.source}</span>
-                    <span>·</span>
-                    <span>${art.timeAgo}</span>
-                    <span>·</span>
-                    <span>${art.readTime}</span>
-                </div>
-                <h2 class="text-xl sm:text-2xl font-black leading-snug text-neutral-900 dark:text-white">
-                    ${art.title}
-                </h2>
-                <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 mt-2 mb-5">
-                    ${art.subtitle}
-                </p>
-
-                <div class="space-y-5">
-                    <div>
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-2">핵심 요약</h4>
-                        <p class="text-sm sm:text-[15px] leading-relaxed text-neutral-800 dark:text-neutral-200">
-                            ${art.summary}
-                        </p>
-                    </div>
-
-                    <div class="border-l-4 border-crimson-600 pl-4 py-3 bg-crimson-50/50 dark:bg-crimson-600/10 rounded-r-xl pr-4">
-                        <div class="text-xs font-bold tracking-wider text-crimson-600 uppercase mb-1.5">
-                            현업 적용 INSIGHT (기준가·보고서·운용지원)
-                        </div>
-                        <p class="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 font-medium">
-                            ${art.insight}
-                        </p>
-                    </div>
-
-                    <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-4">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-2.5">실무 체크포인트</h4>
-                        <ul class="space-y-2 text-sm text-neutral-700 dark:text-neutral-300">
-                            ${art.checkpoints.map(cp => `
-                                <li class="flex items-start gap-2">
-                                    <span class="text-crimson-600 font-bold mt-0.5">✓</span>
-                                    <span>${cp}</span>
-                                </li>
-                            `).join('')}
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between mt-6 pt-4 border-t border-neutral-200 dark:border-neutral-800">
-                    <div class="flex flex-wrap gap-2 text-xs text-neutral-500">
-                        ${art.tags.map(t => `<span>${t}</span>`).join('')}
-                    </div>
-                    <button onclick="toggleBookmark('${art.id}'); openArticleModal('${art.id}');" class="px-3.5 py-1.5 rounded-lg text-xs font-bold border ${isBm ? 'border-crimson-600 text-crimson-600 bg-crimson-50 dark:bg-crimson-600/10' : 'border-neutral-300 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300'}">
-                        ${isBm ? '★ 북마크됨' : '☆ 북마크 저장'}
-                    </button>
-                </div>
-            `;
-
-            const modal = document.getElementById('article-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeArticleModal() {
-            const modal = document.getElementById('article-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        // 모달 바깥 클릭 및 ESC 닫기
-        document.getElementById('article-modal').addEventListener('click', (e) => {
-            if (e.target.id === 'article-modal') closeArticleModal();
-        });
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeArticleModal();
-        });
-
-        // 실시간 검색
-        document.getElementById('global-search').addEventListener('input', (e) => {
-            state.searchQuery = e.target.value;
-            if (state.activeTab !== 'briefing') switchTab('briefing');
-            renderBriefing();
-        });
-
-        // =========================================================================
-        // 6. 모듈 2: 쉬운 기술 번역기 & 프롬프트 노트
-        // =========================================================================
-        function renderTermChips() {
-            const container = document.getElementById('term-chips');
-            container.innerHTML = Object.keys(PRESET_TERMS).map(key => `
-                <button 
-                    onclick="showPresetTerm('${key}')"
-                    class="px-3 py-1.5 text-xs font-medium bg-paper dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700 rounded-full hover:border-crimson-600 hover:text-crimson-600 dark:hover:border-crimson-500 transition-colors"
-                >
-                    ${key}
-                </button>
-            `).join('');
-        }
-
-        function renderTranslationCard(data, isAiGenerated = false) {
-            const box = document.getElementById('translation-result');
-            box.classList.remove('hidden');
-            box.innerHTML = `
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-black text-neutral-900 dark:text-white">${data.term}</h3>
-                    <span class="text-[11px] font-bold px-2 py-0.5 rounded ${isAiGenerated ? 'bg-crimson-50 text-crimson-600 dark:bg-crimson-600/20 dark:text-crimson-400' : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300'}">
-                        ${isAiGenerated ? 'Gemini AI 실시간 번역' : '추천 핵심 용어'}
-                    </span>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="p-4 rounded-xl bg-paper dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                        <div class="text-xs font-bold text-neutral-500 dark:text-neutral-400 mb-1.5">1. 핵심 개념</div>
-                        <p class="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">${data.concept}</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-crimson-50/40 dark:bg-crimson-600/10 border border-crimson-200/70 dark:border-crimson-800/40">
-                        <div class="text-xs font-bold text-crimson-600 mb-1.5">2. 금융 현업 비유</div>
-                        <p class="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 font-medium">${data.analogy}</p>
-                    </div>
-                    <div class="p-4 rounded-xl bg-paper dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-                        <div class="text-xs font-bold text-neutral-500 dark:text-neutral-400 mb-1.5">3. 실무 활용 예시</div>
-                        <p class="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200">${data.useCase}</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function showPresetTerm(key) {
-            document.getElementById('term-input').value = key;
-            renderTranslationCard(PRESET_TERMS[key], false);
-        }
-
-        async function translateCustomTerm() {
-            const input = document.getElementById('term-input');
-            const term = input.value.trim();
-            if (!term) {
-                showToast('번역할 AI·IT 용어를 입력해 주세요.', 'error');
-                return;
-            }
-
-            // 프리셋에 정확히 일치하는 경우 즉시 표시
-            if (PRESET_TERMS[term]) {
-                renderTranslationCard(PRESET_TERMS[term], false);
-                return;
-            }
-
-            const btn = document.getElementById('btn-translate');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<div class="spinner"></div><span>번역 중...</span>`;
-
-            try {
-                const payload = {
-                    contents: [{
-                        parts: [{
-                            text: `AI 및 IT 용어 "${term}"에 대해 자산운용 사무관리(기준가 검증, 운용보고서 작성, 운용지원 시스템 운영) 현업 담당자가 쉽게 이해할 수 있도록 설명해 줘.`
-                        }]
-                    }],
-                    generationConfig: {
-                        responseMimeType: "application/json",
-                        responseSchema: {
-                            type: "OBJECT",
-                            properties: {
-                                term: { type: "STRING", description: "용어명 (영문/한글 병기)" },
-                                concept: { type: "STRING", description: "핵심 개념을 비개발자도 이해하기 쉽게 2문장 이내로 설명" },
-                                analogy: { type: "STRING", description: "기준가 검증, 보고서 검수, 운용지원 업무에 빗댄 직관적인 비유 (2문장 이내)" },
-                                useCase: { type: "STRING", description: "금융 현업에서 실제로 적용해 볼 수 있는 구체적인 아이디어 (2문장 이내)" }
-                            },
-                            required: ["term", "concept", "analogy", "useCase"]
-                        }
-                    }
-                };
-
-                const responseText = await callGeminiAPI(payload);
-                const parsed = JSON.parse(responseText);
-                renderTranslationCard(parsed, true);
-            } catch (err) {
-                showToast(`번역 중 오류가 발생했습니다: ${err.message}`, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
-        }
-
-        // 프롬프트 노트 관리
-        function togglePromptForm() {
-            const form = document.getElementById('prompt-add-form');
-            form.classList.toggle('hidden');
-        }
-
-        function saveNewPrompt() {
-            const title = document.getElementById('new-prompt-title').value.trim();
-            const tagsRaw = document.getElementById('new-prompt-tags').value.trim();
-            const content = document.getElementById('new-prompt-content').value.trim();
-
-            if (!title || !content) {
-                showToast('제목과 프롬프트 내용을 모두 입력해 주세요.', 'error');
-                return;
-            }
-
-            const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : ['일반'];
-            state.prompts.unshift({
-                id: 'prm-' + Date.now(),
-                title,
-                tags,
-                content
-            });
-
-            localStorage.setItem('finai_prompts', JSON.stringify(state.prompts));
-            document.getElementById('new-prompt-title').value = '';
-            document.getElementById('new-prompt-tags').value = '';
-            document.getElementById('new-prompt-content').value = '';
-            togglePromptForm();
-            renderPrompts();
-            showToast('새 프롬프트가 저장되었습니다.');
-        }
-
-        function deletePrompt(id) {
-            state.prompts = state.prompts.filter(p => p.id !== id);
-            localStorage.setItem('finai_prompts', JSON.stringify(state.prompts));
-            renderPrompts();
-            showToast('프롬프트가 삭제되었습니다.');
-        }
-
-        function renderPrompts() {
-            const container = document.getElementById('prompt-list');
-            if (state.prompts.length === 0) {
-                container.innerHTML = `<div class="col-span-full text-center py-10 text-sm text-neutral-500">저장된 프롬프트가 없습니다. 새 프롬프트를 추가해 보세요.</div>`;
-                return;
-            }
-
-            container.innerHTML = state.prompts.map(p => `
-                <div class="bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl p-5 flex flex-col justify-between shadow-sm">
-                    <div>
-                        <div class="flex items-start justify-between gap-2 mb-2">
-                            <h3 class="text-base font-bold text-neutral-900 dark:text-white leading-snug">${p.title}</h3>
-                            <button onclick="deletePrompt('${p.id}')" class="text-neutral-400 hover:text-crimson-600 p-1" title="삭제" aria-label="삭제">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                </svg>
-                            </button>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5 mb-3">
-                            ${p.tags.map(t => `<span class="text-[11px] font-medium px-2 py-0.5 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-400">#${t}</span>`).join('')}
-                        </div>
-                        <p class="text-xs leading-relaxed text-neutral-600 dark:text-neutral-300 bg-paper dark:bg-neutral-950 p-3 rounded-lg border border-neutral-100 dark:border-neutral-800 whitespace-pre-line font-mono max-h-40 overflow-y-auto">${p.content}</p>
-                    </div>
-                    <button onclick="copyPromptById('${p.id}')" class="mt-4 w-full py-2 text-xs font-bold rounded-lg border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-900 hover:text-white dark:hover:bg-white dark:hover:text-neutral-900 transition-colors">
-                        프롬프트 복사하기
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function copyPromptById(id) {
-            const p = state.prompts.find(item => item.id === id);
-            if (p) copyTextToClipboard(p.content);
-        }
-
-        // =========================================================================
-        // 7. 모듈 3: 미니 업무 자동화 실험실 (가상 기준가 자동 대사기)
-        // =========================================================================
-        function resetSandboxSample() {
-            document.getElementById('csv-internal').value = SAMPLE_INTERNAL_CSV;
-            document.getElementById('csv-trustee').value = SAMPLE_TRUSTEE_CSV;
-            document.getElementById('tolerance-input').value = '0.05';
-            document.getElementById('ai-memo-output').classList.add('hidden');
-            runNavReconciliation();
-        }
-
-        function parseCsvToMap(csvText) {
-            const lines = csvText.trim().split(/\r?\n/).filter(l => l.trim() !== '');
-            const map = new Map();
-            // 첫 줄이 헤더인지 확인
-            const startIdx = lines[0] && lines[0].includes('펀드코드') ? 1 : 0;
-
-            for (let i = startIdx; i < lines.length; i++) {
-                const cols = lines[i].split(',').map(c => c.trim());
-                if (cols.length >= 3) {
-                    const code = cols[0];
-                    const name = cols[1];
-                    const nav = parseFloat(cols[2]);
-                    const aum = cols[3] ? parseFloat(cols[3]) : null;
-                    if (!isNaN(nav)) {
-                        map.set(code, { code, name, nav, aum });
-                    }
-                }
-            }
-            return map;
-        }
-
-        function runNavReconciliation() {
-            const internalMap = parseCsvToMap(document.getElementById('csv-internal').value);
-            const trusteeMap = parseCsvToMap(document.getElementById('csv-trustee').value);
-            const tolerance = parseFloat(document.getElementById('tolerance-input').value) || 0;
-
-            const allCodes = new Set([...internalMap.keys(), ...trusteeMap.keys()]);
-            if (allCodes.size === 0) {
-                showToast('유효한 CSV 데이터를 입력해 주세요.', 'error');
-                return;
-            }
-
-            let normalCount = 0;
-            let alertCount = 0;
-            const rows = [];
-            state.lastReconcileDiscrepancies = [];
-
-            allCodes.forEach(code => {
-                const intItem = internalMap.get(code);
-                const trItem = trusteeMap.get(code);
-                const name = intItem?.name || trItem?.name || '-';
-                const intNav = intItem ? intItem.nav : null;
-                const trNav = trItem ? trItem.nav : null;
-
-                let diff = null;
-                let status = '';
-                let badgeClass = '';
-
-                if (intNav === null || trNav === null) {
-                    status = '확인필요';
-                    badgeClass = 'bg-crimson-50 text-crimson-600 dark:bg-crimson-600/20 dark:text-crimson-400 border border-crimson-200 dark:border-crimson-800';
-                    alertCount++;
-                    state.lastReconcileDiscrepancies.push({ code, name, intNav, trNav, diff: '누락', reasonHint: '한쪽 데이터 누락' });
-                } else {
-                    diff = Number((intNav - trNav).toFixed(4));
-                    const absDiff = Math.abs(diff);
-
-                    if (absDiff === 0) {
-                        status = '정상';
-                        badgeClass = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800';
-                        normalCount++;
-                    } else if (absDiff <= tolerance) {
-                        status = '오차범위내';
-                        badgeClass = 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border border-amber-200 dark:border-amber-800';
-                        normalCount++;
-                        state.lastReconcileDiscrepancies.push({ code, name, intNav, trNav, diff, status: '오차범위내' });
-                    } else {
-                        status = '확인필요';
-                        badgeClass = 'bg-crimson-50 text-crimson-600 dark:bg-crimson-600/20 dark:text-crimson-400 border border-crimson-200 dark:border-crimson-800';
-                        alertCount++;
-                        state.lastReconcileDiscrepancies.push({ code, name, intNav, trNav, diff, status: '확인필요' });
-                    }
-                }
-
-                rows.push(`
-                    <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition-colors ${status === '확인필요' ? 'bg-crimson-50/30 dark:bg-crimson-950/20' : ''}">
-                        <td class="py-3 px-4 font-mono text-xs font-semibold">${code}</td>
-                        <td class="py-3 px-4 font-medium">${name}</td>
-                        <td class="py-3 px-4 text-right font-mono">${intNav !== null ? intNav.toLocaleString('ko-KR', { minimumFractionDigits: 2 }) : '-'}</td>
-                        <td class="py-3 px-4 text-right font-mono">${trNav !== null ? trNav.toLocaleString('ko-KR', { minimumFractionDigits: 2 }) : '-'}</td>
-                        <td class="py-3 px-4 text-right font-mono font-bold ${status === '확인필요' ? 'text-crimson-600' : status === '오차범위내' ? 'text-amber-600 dark:text-amber-400' : 'text-neutral-400'}">
-                            ${diff !== null ? (diff > 0 ? '+' : '') + diff.toFixed(2) : '누락'}
-                        </td>
-                        <td class="py-3 px-4 text-center">
-                            <span class="inline-block px-2.5 py-0.5 text-[11px] font-bold rounded-full ${badgeClass}">${status}</span>
-                        </td>
-                    </tr>
-                `);
-            });
-
-            document.getElementById('kpi-total').textContent = `${allCodes.size}건`;
-            document.getElementById('kpi-normal').textContent = `${normalCount}건`;
-            document.getElementById('kpi-alert').textContent = `${alertCount}건`;
-            document.getElementById('reconcile-table-body').innerHTML = rows.join('');
-            document.getElementById('sandbox-results').classList.remove('hidden');
-            document.getElementById('ai-memo-output').classList.add('hidden');
-        }
-
-        async function generateAiReviewMemo() {
-            const discrepancies = state.lastReconcileDiscrepancies;
-            if (discrepancies.length === 0) {
-                showToast('모든 펀드가 정상 일치하여 검토할 불일치 건이 없습니다.');
-                return;
-            }
-
-            const btn = document.getElementById('btn-ai-memo');
-            const originalHtml = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = `<div class="spinner"></div><span>검토 메모 생성 중...</span>`;
-
-            const outputBox = document.getElementById('ai-memo-output');
-
-            try {
-                const payload = {
-                    systemInstruction: {
-                        parts: [{
-                            text: "당신은 자산운용 사무관리 회사의 베테랑 기준가 검증 담당자입니다. 가상의 기준가 대사 불일치 내역을 보고 현업 담당자가 즉시 확인할 체크리스트와 유관부서(운용사/수탁사) 공유용 검토 메모 초안을 깔끔하고 실무적인 한국어로 작성해 주세요. 마크다운 기호(** 등)를 과도하게 쓰지 말고 읽기 편한 개조식으로 정리해 주세요."
-                        }]
-                    },
-                    contents: [{
-                        parts: [{
-                            text: `다음은 오늘 가상 기준가(NAV) 대사 결과 차이 발생 펀드 목록입니다:\n${JSON.stringify(discrepancies, null, 2)}\n\n1. '확인필요' 건에 대한 주요 원인 추정 및 현업 체크리스트 3가지\n2. '오차범위내' 건에 대한 처리 의견\n3. 수탁사/운용사 전달용 짧은 검토 메모 초안`
-                        }]
-                    }]
-                };
-
-                const memoText = await callGeminiAPI(payload);
-                outputBox.classList.remove('hidden');
-                outputBox.innerHTML = `
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-bold tracking-wider text-crimson-600 uppercase">AI 기준가 검증 검토 메모 초안</span>
-                        <button onclick="copyTextToClipboard(document.getElementById('ai-memo-text').innerText)" class="text-xs font-semibold text-neutral-500 hover:text-neutral-900 dark:hover:text-white underline">
-                            메모 복사
-                        </button>
-                    </div>
-                    <div id="ai-memo-text" class="text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 whitespace-pre-line">${memoText}</div>
-                `;
-                outputBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            } catch (err) {
-                showToast(`AI 메모 생성 중 오류가 발생했습니다: ${err.message}`, 'error');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
-        }
-
-        // =========================================================================
-        // 8. 앱 초기화
-        // =========================================================================
-        window.onload = function () {
-            initTheme();
-            updateCounts();
-            renderCategoryFilters();
-            renderBriefing();
-            renderTermChips();
-            renderPrompts();
-            resetSandboxSample();
-        };
-    </script>
+      };
+      updateBmBtn();
+
+      const modal = document.getElementById('modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderArticles();
+    }
+
+    document.getElementById('mClose').onclick = () => {
+      const modal = document.getElementById('modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+    document.getElementById('modal').onclick = (e) => {
+      if (e.target.id === 'modal') document.getElementById('mClose').click();
+    };
+
+    // news.json 불러오기
+    async function init() {
+      renderTabs();
+      try {
+        const res = await fetch('./news.json?t=' + Date.now());
+        if (!res.ok) throw new Error('news.json을 찾을 수 없습니다.');
+        const data = await res.json();
+        document.getElementById('updatedAt').textContent = `업데이트: ${data.updated_at || ''}`;
+        allArticles = data.articles || [];
+        renderArticles();
+      } catch (err) {
+        const msg = document.getElementById('statusMsg');
+        msg.textContent = '뉴스 데이터를 불러오지 못했습니다. news.json 파일이 같은 폴더에 있는지 확인해 주세요.';
+        msg.classList.remove('hidden');
+      }
+    }
+    init();
+  </script>
 </body>
 </html>
+
