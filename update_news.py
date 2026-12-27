@@ -161,14 +161,32 @@ raw_main = fetch_feeds(RSS_FEEDS)
 raw_am = fetch_feeds(AM_FEEDS, default_limit=8)
 print(f"원시 기사 수집 완료 (메인 {len(raw_main)}건 / 운용사 {len(raw_am)}건). AI 분석 중...")
 
+now_kst = datetime.now(KST)
+today_str = now_kst.strftime("%Y-%m-%d")
+
 briefing_data = {
-    "updated_at": datetime.now(KST).strftime("%Y.%m.%d %H:%M KST"),
+    "date": today_str,
+    "updated_at": now_kst.strftime("%Y.%m.%d %H:%M KST"),
     "articles": generate_main_briefing(raw_main),
     "am_insights": generate_am_insights(raw_am)
 }
 
+# 1) 최신본 저장 (news.json)
 with open("news.json", "w", encoding="utf-8") as f:
     json.dump(briefing_data, f, ensure_ascii=False, indent=2)
 
-print(f"완료! 메인 {len(briefing_data['articles'])}건, 운용사 인사이트 {len(briefing_data['am_insights'])}건 저장됨.")
+# 2) 날짜별 아카이브 저장 (archive/YYYY-MM-DD.json)
+os.makedirs("archive", exist_ok=True)
+archive_path = os.path.join("archive", f"{today_str}.json")
+with open(archive_path, "w", encoding="utf-8") as f:
+    json.dump(briefing_data, f, ensure_ascii=False, indent=2)
 
+# 3) 아카이브 날짜 목록 갱신 (archive/index.json, 최신순 정렬)
+dates = sorted(
+    [fn[:-5] for fn in os.listdir("archive") if fn.endswith(".json") and fn != "index.json"],
+    reverse=True
+)
+with open(os.path.join("archive", "index.json"), "w", encoding="utf-8") as f:
+    json.dump({"dates": dates}, f, ensure_ascii=False, indent=2)
+
+print(f"완료! {today_str} 기준 메인 {len(briefing_data['articles'])}건, 운용사 {len(briefing_data['am_insights'])}건 저장 및 아카이브 등록됨.")
