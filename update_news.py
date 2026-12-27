@@ -23,7 +23,7 @@ def format_pub_date(entry):
 
 def call_gemini_json(prompt):
     """503 과부하 대비 자동 재시도 + 예비 모델 전환"""
-    models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    models_to_try = ["gemini-3.5-flash-lite", "gemini-3.5-flash"]
     last_error = None
     for model_name in models_to_try:
         for attempt in range(3):
