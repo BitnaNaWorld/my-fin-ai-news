@@ -35,7 +35,15 @@
           </button>
         </nav>
       </div>
-
+      <div class="flex items-center gap-2">
+        <select id="dateSelect" onchange="loadBriefing(this.value)"
+          class="px-2.5 py-1.5 text-xs font-bold rounded border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 focus:outline-none">
+          <option value="latest">📅 최신 브리핑</option>
+        </select>
+        <button id="darkToggle" class="px-2.5 py-1.5 text-xs rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800">
+          다크모드
+        </button>
+      </div>
       <button id="darkToggle" class="px-2.5 py-1.5 text-xs rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800">
         다크모드
       </button>
