@@ -1,6 +1,7 @@
 import os
 import json
 import feedparser
+import time
 from datetime import datetime
 from urllib.parse import quote
 from google import genai
@@ -113,13 +114,27 @@ def generate_briefing(articles):
     {json.dumps(articles, ensure_ascii=False)}
     """
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json"
-        )
-    )
+        models_to_try = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    last_error = None
+
+    for model_name in models_to_try:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json"
+                    )
+                )
+                return json.loads(response.text)
+            except Exception as e:
+                last_error = e
+                print(f"[{model_name}] {attempt + 1}회차 실패: {e}")
+                time.sleep(15)
+
+    raise last_error
+
     return json.loads(response.text)
 
 # 실행 및 결과 저장
