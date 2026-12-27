@@ -353,7 +353,7 @@
                 <article onclick="openModal(${a.id})" class="cursor-pointer group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-stone-100/60 dark:hover:bg-stone-900/50 px-2 rounded transition ${reads.includes(a.url) ? 'opacity-60' : ''}">
                   <div class="flex-1">
                     <div class="flex items-center gap-2 text-[11px] text-stone-500 mb-0.5">
-                      <span class="font-semibold ${st.text}">${a.source}</span><span>· ${a.published_at \vert{}\vert{} '오늘'}</span><span>· ${a.read_time || '약 1분'}</span>
+                      <span class="font-semibold ${st.text}">${a.source}</span><span>· ${a.published_at || '오늘'}</span><span>· ${a.read_time || '약 1분'}</span>
                     </div>
                     <h3 class="text-sm font-bold group-hover:underline">${a.title_ko}</h3>
                     <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5 line-clamp-1">${a.insight}</p>
@@ -460,4 +460,182 @@
     let selectedTermIdx = 0;
     let prompts = getStore('fin_prompts', DEFAULT_PROMPTS);
 
-    function
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) { localStorage.removeItem('fin_gemini_key'); alert('저장된 API 키를 삭제했습니다.'); return; }
+      localStorage.setItem('fin_gemini_key', val);
+      alert('API 키가 내 브라우저에만 안전하게 저장되었습니다.');
+    }
+
+    function renderTerms() {
+      const chips = document.getElementById('termChips');
+      chips.innerHTML = terms.map((t, idx) => `
+        <button onclick="selectTerm(${idx})"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+            idx === selectedTermIdx
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-indigo-400'
+          }">${t.term}</button>
+      `).join('');
+
+      const cur = terms[selectedTermIdx] || terms[0];
+      const isCustom = selectedTermIdx >= DEFAULT_TERMS.length;
+      document.getElementById('termDetail').innerHTML = `
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <h3 class="text-xl font-extrabold text-indigo-700 dark:text-indigo-400">${cur.term}</h3>
+          ${isCustom ? `<button onclick="deleteTerm(${selectedTermIdx})" class="text-xs text-stone-400 hover:text-rose-600">삭제</button>` : ''}
+        </div>
+        <div class="space-y-4 text-sm leading-relaxed">
+          <div>
+            <div class="text-[11px] font-bold text-stone-500 uppercase mb-1">쉬운 한 줄 정의</div>
+            <p class="text-stone-800 dark:text-stone-200">${cur.summary}</p>
+          </div>
+          <div class="border-l-4 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 rounded-r">
+            <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 mb-1">금융 현업(기준가·보고서·운용지원) 비유</div>
+            <p class="text-stone-800 dark:text-stone-200">${cur.analogy}</p>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-stone-500 uppercase mb-1">실무 활용 포인트</div>
+            <p class="text-stone-700 dark:text-stone-300">${cur.usecase}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectTerm(idx) { selectedTermIdx = idx; renderTerms(); }
+    function deleteTerm(idx) {
+      terms.splice(idx, 1);
+      setStore('fin_terms', terms);
+      selectedTermIdx = 0;
+      renderTerms();
+    }
+
+    async function translateNewTerm() {
+      const input = document.getElementById('newTermInput');
+      const termName = input.value.trim();
+      if (!termName) return alert('번역할 AI/기술 용어를 입력해 주세요.');
+
+      const apiKey = localStorage.getItem('fin_gemini_key');
+      if (!apiKey) return alert('우측 상단에 Gemini API 키를 먼저 입력하고 [키 저장]을 눌러주세요.');
+
+      const btn = document.getElementById('translateBtn');
+      btn.disabled = true; btn.textContent = '현업 비유 생성 중...';
+
+      try {
+        const prompt = `당신은 펀드 사무관리회사(기준가 검증, 운용보고서, 운용지원 시스템) 15년 차 현업 담당자에게 최신 AI·IT 기술을 쉽게 설명해 주는 비서입니다.
+        용어 "${termName}"에 대해 아래 JSON 형식으로만 답변해 주세요:
+        {
+          "term": "${termName}",
+          "summary": "비개발자도 이해할 수 있는 쉬운 한 줄 정의",
+          "analogy": "기준가 검증, 운용보고서, 운용지원 업무에 비유한 구체적 설명 (2문장)",
+          "usecase": "실제 금융 사무관리 현업에서 이 기술이 어떻게 쓰이거나 참고될 수 있는지 (1~2문장)"
+        }`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('API 호출 실패 (키 또는 서버 상태를 확인하세요)');
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        terms.push(parsed);
+        setStore('fin_terms', terms);
+        selectedTermIdx = terms.length - 1;
+        input.value = '';
+        renderTerms();
+      } catch (err) {
+        alert('번역 오류: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = '현업 비유로 번역 ✦';
+      }
+    }
+
+    // 프롬프트 노트
+    function togglePromptForm() { document.getElementById('promptForm').classList.toggle('hidden'); }
+
+    function addPrompt() {
+      const title = document.getElementById('pTitle').value.trim();
+      const tag = document.getElementById('pTag').value;
+      const content = document.getElementById('pContent').value.trim();
+      if (!title || !content) return alert('제목과 프롬프트 내용을 모두 입력해 주세요.');
+
+      prompts.unshift({ id: Date.now(), tag, title, content });
+      setStore('fin_prompts', prompts);
+      document.getElementById('pTitle').value = '';
+      document.getElementById('pContent').value = '';
+      togglePromptForm();
+      renderPrompts();
+    }
+
+    function deletePrompt(id) {
+      if (!confirm('이 프롬프트를 삭제할까요?')) return;
+      prompts = prompts.filter(p => p.id !== id);
+      setStore('fin_prompts', prompts);
+      renderPrompts();
+    }
+
+    function copyPrompt(id, btn) {
+      const p = prompts.find(x => x.id === id);
+      if (!p) return;
+      navigator.clipboard.writeText(p.content).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '복사됨 ✓';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    }
+
+    function renderPrompts() {
+      const el = document.getElementById('promptList');
+      if (prompts.length === 0) {
+        el.innerHTML = '<p class="text-xs text-stone-500 col-span-2 text-center py-8">저장된 프롬프트가 없습니다. 새 프롬프트를 추가해 보세요.</p>';
+        return;
+      }
+      el.innerHTML = prompts.map(p => `
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${p.tag}</span>
+              <button onclick="deletePrompt(${p.id})" class="text-xs text-stone-400 hover:text-rose-600">삭제</button>
+            </div>
+            <h3 class="text-base font-bold mb-2">${p.title}</h3>
+            <pre class="text-xs text-stone-600 dark:text-stone-400 whitespace-pre-wrap font-sans bg-stone-50 dark:bg-stone-950 p-3 rounded-lg border border-stone-100 dark:border-stone-800 mb-4 leading-relaxed">${p.content}</pre>
+          </div>
+          <button onclick="copyPrompt(${p.id}, this)" class="w-full py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+            프롬프트 복사
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 초기화 ====================
+    async function init() {
+      // 저장된 API 키 표시
+      const savedKey = localStorage.getItem('fin_gemini_key');
+      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+
+      renderTerms();
+      renderPrompts();
+
+      try {
+        const res = await fetch('./news.json?t=' + Date.now());
+        if (!res.ok) throw new Error('news.json을 찾을 수 없습니다.');
+        const data = await res.json();
+        document.getElementById('updatedAt').textContent = `업데이트: ${data.updated_at || ''}`;
+        allArticles = data.articles || [];
+        renderTabs();
+        renderArticles();
+      } catch (err) {
+        const msg = document.getElementById('statusMsg');
+        msg.textContent = '뉴스 데이터를 불러오지 못했습니다. news.json 파일이 같은 폴더에 있는지 확인해 주세요.';
+        msg.classList.remove('hidden');
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
