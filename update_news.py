@@ -13,74 +13,101 @@ def google_news_rss(query):
     """구글 뉴스 RSS URL 생성 도우미"""
     return f"https://news.google.com/rss/search?q={quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
 
-# 1. 수집할 RSS 피드 목록 (법규 + 자본시장 전문 매체 + AI 트렌드)
+# 1. 수집할 RSS 피드 목록 (AI·자본시장 비중 확대, 법규는 참고용 축소)
 RSS_FEEDS = {
-    # [요청 사이트] 자본시장뉴스 (직접 RSS 시도 후 기사 없으면 구글 뉴스로 자동 폴백)
+    # [AI 트렌드 & 실무 자동화]
+    "글로벌 AI (TechCrunch)": {
+        "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+        "limit": 10
+    },
+    "글로벌 AI (The Verge)": {
+        "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+        "limit": 8
+    },
+    "국내 테크 (GeekNews)": {
+        "url": "https://news.hada.io/rss/news",
+        "limit": 10
+    },
+    "국내 AI·자동화 뉴스": {
+        "url": google_news_rss("(생성형AI OR AI에이전트 OR LLM OR 업무자동화 OR 금융AI)"),
+        "limit": 8
+    },
+
+    # [자본시장 & 자산운용 동향]
     "자본시장뉴스": {
         "primary": "https://www.jabon.co.kr/rss/S1N1.xml",
-        "fallback": google_news_rss("site:jabon.co.kr")
+        "fallback": google_news_rss("site:jabon.co.kr"),
+        "limit": 10
     },
-    # [추천 유사 매체] 연합인포맥스·더벨·딜사이트·인베스트조선 (자산운용/펀드/채권/제도)
-    "자본시장·운용 전문지": google_news_rss(
-        "(site:news.einfomax.co.kr OR site:thebell.co.kr OR site:dealsite.co.kr OR site:investchosun.com) "
-        "(펀드 OR 자산운용 OR ETF OR 사무관리 OR 기준가 OR 채권 OR 공시)"
-    ),
-    # [핵심 법규] 금융위·금감원
-    "금융위·금감원 법규": google_news_rss(
-        "(site:fsc.go.kr OR site:fss.or.kr OR 금융위원회 OR 금융감독원) "
-        "(금융투자업규정 OR 시행세칙 OR 업무보고서 OR 공시서식 OR IFRS OR 자산평가)"
-    ),
-    # [핵심 법규] 금투협·DART·예탁원
-    "금투협·DART·예탁원": google_news_rss(
-        "(site:kofia.or.kr OR site:dart.fss.or.kr OR site:ksd.or.kr OR 금융투자협회 OR 한국예탁결제원) "
-        "(가이드라인 OR 공시서식 OR 펀드 OR 기준가 OR 연금저축펀드 OR 증권대차)"
-    ),
-    # [AI·테크 트렌드]
-    "글로벌 AI": "https://techcrunch.com/category/artificial-intelligence/feed/",
-    "국내 테크": "https://news.hada.io/rss/news",
+    "자본시장·운용 전문지": {
+        "url": google_news_rss(
+            "(site:news.einfomax.co.kr OR site:thebell.co.kr OR site:dealsite.co.kr OR site:investchosun.com) "
+            "(펀드 OR 자산운용 OR ETF OR 사무관리 OR 기준가 OR 채권 OR 대체투자)"
+        ),
+        "limit": 12
+    },
+
+    # [금융법규 참고용 - 소수만 수집]
+    "금융법규 참고": {
+        "url": google_news_rss(
+            "(site:fsc.go.kr OR site:fss.or.kr OR site:kofia.or.kr OR 금융위원회 OR 금융감독원) "
+            "(금융투자업규정 OR 시행세칙 OR 업무보고서 OR 공시서식 OR IFRS)"
+        ),
+        "limit": 5
+    },
 }
 
-def fetch_recent_news(limit_per_feed=4):
+def fetch_recent_news():
     """각 RSS에서 최신 기사 제목과 링크, 요약을 수집"""
     articles = []
-    for source_name, feed_info in RSS_FEEDS.items():
-        if isinstance(feed_info, dict):
-            feed = feedparser.parse(feed_info["primary"])
-            if not feed.entries:
-                feed = feedparser.parse(feed_info["fallback"])
-        else:
-            feed = feedparser.parse(feed_info)
+    seen_links = set()
 
-        for entry in feed.entries[:limit_per_feed]:
+    for source_name, cfg in RSS_FEEDS.items():
+        limit = cfg.get("limit", 8)
+        if "primary" in cfg:
+            feed = feedparser.parse(cfg["primary"])
+            if not feed.entries:
+                feed = feedparser.parse(cfg["fallback"])
+        else:
+            feed = feedparser.parse(cfg["url"])
+
+        for entry in feed.entries[:limit]:
+            link = entry.get("link", "")
+            if not link or link in seen_links:
+                continue
+            seen_links.add(link)
             articles.append({
                 "source": source_name,
                 "title": entry.get("title", ""),
-                "link": entry.get("link", ""),
-                "snippet": entry.get("summary", "")[:300]
+                "link": link,
+                "snippet": entry.get("summary", "")[:250]
             })
     return articles
 
 def generate_briefing(articles):
-    """사무관리회사 법규모니터링 + 자본시장 전문지 + AI 트렌드 브리핑 생성"""
+    """AI 트렌드 + 자본시장 중심 30개 브리핑 생성 (법규는 하단 참고용)"""
     prompt = f"""
-    당신은 펀드 사무관리회사(기준가 검증, 운용보고서, 운용지원 시스템 담당) 현업 전문가를 보좌하는 AI 비서입니다.
-    아래 수집된 기사 목록에서 오늘 실무자가 반드시 참고해야 할 기사 **정확히 5개**를 엄선하세요.
-    (금융 법규·제도 2개 + 자본시장·자산운용 동향 2개 + AI 자동화·테크 트렌드 1개 비율을 권장합니다.)
+    당신은 펀드 사무관리회사 현업 전문가(기준가 검증·보고서·운용지원 담당)가 최신 AI 트렌드와 자본시장 동향을 빠르게 따라갈 수 있도록 돕는 AI 비서입니다.
+    아래 수집된 기사 목록에서 중복과 노이즈를 제외하고 **최대 30개(최소 25개 이상)**의 기사를 엄선해 주세요.
 
-    [금융·자본시장 선별 기준 - 반드시 준수]
-    - 우선 선정(중요): 금융투자업규정 및 시행세칙 개정, K-IFRS(IFRS 18 등) 결산·회계처리, 업무보고서·기업공시서식 작성기준 개정, 펀드 편입 자산 평가(신종자본증권, 증권대차거래 등), 자산운용사·ETF·연금저축펀드·IMA·혁신금융서비스 동향, 디지털 플랫폼/AI 규제 가이드라인.
-    - 제외 대상(일반/노이즈): 비금융 관세, 공공기관 조달·예타, 서민금융(적금·중금리대출), 단순 행사·인사·교육·영업실적 통계, 개별 기업 회계감리 제재 및 단순 인허가 공고.
+    [배치 순서 및 비율 - 반드시 준수]
+    1. 앞쪽(id 1~14): "AI트렌드" 및 "AI자동화" 최신 기사 (오늘의 LEAD STORY 1건 포함)
+    2. 중간(id 15~26): "자본시장" 최신 기사 (자산운용, 펀드, ETF, 채권, 증권, 기관투자자 동향)
+    3. 맨 뒤(id 27~30): "법규참고" 기사 3~4건 (금융투자업규정, 공시·보고 서식, IFRS 등 핵심만 참고용으로 배치)
+
+    [제외 대상(노이즈)]
+    - 비금융 관세, 공공기관 조달·예타, 서민금융(적금·중금리대출), 단순 행사·인사·교육, 개별 기업 감리 제재 및 단순 인허가 공고.
 
     각 기사를 다음 JSON 배열 형식으로 가공해 주세요:
-    - id: 1부터 5까지 숫자
-    - category: "금융규제", "자산운용", "AI자동화", "테크트렌드" 중 택 1
-    - source: 기사 출처명 (예: 자본시장뉴스, 연합인포맥스, 더벨, 금융감독원, TechCrunch 등)
+    - id: 1부터 순서대로 번호
+    - category: "AI트렌드", "AI자동화", "자본시장", "법규참고" 중 택 1
+    - source: 기사 출처명 (예: TechCrunch, GeekNews, 자본시장뉴스, 연합인포맥스, 더벨, 금융감독원 등)
     - title_ko: 신문 헤드라인처럼 명확한 한국어 제목
-    - summary: 핵심 변경사항 및 시장 영향(시행일·조문 포함) 중심의 2~3문장 요약
-    - insight: 기준가 검증, 업무보고서/공시 서식, 자산 평가, 운용지원 업무 관점에서 이 기사가 주는 실무 시사점 1~2문장
-    - checkpoints: 현업에서 바로 확인해 볼 실무 체크포인트 2개 (문자열 배열)
+    - summary: 핵심 내용 2문장 이내 간결한 요약
+    - insight: 금융 현업(기준가·보고서·운용지원) 또는 AI 업무 활용 관점에서의 시사점 1문장
+    - checkpoints: 실무에서 참고하거나 알아둘 포인트 2개 (짧은 문자열 배열)
     - url: 원문 링크
-    - is_lead: 오늘 가장 중요도가 높은 1개 기사만 true, 나머지는 false
+    - is_lead: 전체 중 가장 주목할 만한 AI 또는 자본시장 기사 1개만 true, 나머지는 false
 
     수집된 기사 목록:
     {json.dumps(articles, ensure_ascii=False)}
@@ -107,4 +134,4 @@ briefing_data = {
 with open("news.json", "w", encoding="utf-8") as f:
     json.dump(briefing_data, f, ensure_ascii=False, indent=2)
 
-print("완료! news.json 파일이 업데이트되었습니다.")
+print(f"완료! 총 {len(briefing_data['articles'])}건의 기사가 news.json에 저장되었습니다.")
