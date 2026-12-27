@@ -2,21 +2,29 @@ import os
 import json
 import time
 import feedparser
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from google import genai
 from google.genai import types
 
 API_KEY = os.environ["GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
+KST = timezone(timedelta(hours=9))
 
 def google_news_rss(query):
     """구글 뉴스 RSS URL 생성 도우미"""
     return f"https://news.google.com/rss/search?q={quote(query)}&hl=ko&gl=KR&ceid=KR:ko"
 
-# 1. 수집할 RSS 피드 목록 (AI·자본시장 비중 확대, 법규는 참고용 축소)
+def format_pub_date(entry):
+    """RSS 발행일을 MM.DD 형식으로 변환"""
+    parsed = entry.get("published_parsed") or entry.get("updated_parsed")
+    if parsed:
+        dt = datetime(*parsed[:6], tzinfo=timezone.utc).astimezone(KST)
+        return dt.strftime("%m.%d")
+    return datetime.now(KST).strftime("%m.%d")
+
+# 1. 수집할 RSS 피드 목록
 RSS_FEEDS = {
-    # [AI 트렌드 & 실무 자동화]
     "글로벌 AI (TechCrunch)": {
         "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
         "limit": 10
@@ -33,8 +41,6 @@ RSS_FEEDS = {
         "url": google_news_rss("(생성형AI OR AI에이전트 OR LLM OR 업무자동화 OR 금융AI)"),
         "limit": 8
     },
-
-    # [자본시장 & 자산운용 동향]
     "자본시장뉴스": {
         "primary": "https://www.jabon.co.kr/rss/S1N1.xml",
         "fallback": google_news_rss("site:jabon.co.kr"),
@@ -47,8 +53,6 @@ RSS_FEEDS = {
         ),
         "limit": 12
     },
-
-    # [금융법규 참고용 - 소수만 수집]
     "금융법규 참고": {
         "url": google_news_rss(
             "(site:fsc.go.kr OR site:fss.or.kr OR site:kofia.or.kr OR 금융위원회 OR 금융감독원) "
@@ -59,7 +63,7 @@ RSS_FEEDS = {
 }
 
 def fetch_recent_news():
-    """각 RSS에서 최신 기사 제목과 링크, 요약을 수집"""
+    """각 RSS에서 최신 기사 제목, 링크, 발행일, 요약을 수집"""
     articles = []
     seen_links = set()
 
@@ -80,13 +84,14 @@ def fetch_recent_news():
             articles.append({
                 "source": source_name,
                 "title": entry.get("title", ""),
+                "published_at": format_pub_date(entry),
                 "link": link,
                 "snippet": entry.get("summary", "")[:250]
             })
     return articles
 
 def generate_briefing(articles):
-    """AI 트렌드 + 자본시장 중심 30개 브리핑 생성 (법규는 하단 참고용)"""
+    """AI 트렌드 + 자본시장 중심 30개 브리핑 생성"""
     prompt = f"""
     당신은 펀드 사무관리회사 현업 전문가(기준가 검증·보고서·운용지원 담당)가 최신 AI 트렌드와 자본시장 동향을 빠르게 따라갈 수 있도록 돕는 AI 비서입니다.
     아래 수집된 기사 목록에서 중복과 노이즈를 제외하고 **최대 30개(최소 25개 이상)**의 기사를 엄선해 주세요.
@@ -103,6 +108,8 @@ def generate_briefing(articles):
     - id: 1부터 순서대로 번호
     - category: "AI트렌드", "AI자동화", "자본시장", "법규참고" 중 택 1
     - source: 기사 출처명 (예: TechCrunch, GeekNews, 자본시장뉴스, 연합인포맥스, 더벨, 금융감독원 등)
+    - published_at: 입력된 기사의 published_at 값 그대로 유지 (예: "12.27")
+    - read_time: 원문·요약 분량 기준 예상 읽기 시간 ("약 1분", "약 2분", "약 3분" 중 택 1)
     - title_ko: 신문 헤드라인처럼 명확한 한국어 제목
     - summary: 핵심 내용 2문장 이내 간결한 요약
     - insight: 금융 현업(기준가·보고서·운용지원) 또는 AI 업무 활용 관점에서의 시사점 1문장
@@ -140,7 +147,7 @@ raw_articles = fetch_recent_news()
 print(f"총 {len(raw_articles)}개의 원시 기사를 수집했습니다. AI 분석 중...")
 
 briefing_data = {
-    "updated_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
+    "updated_at": datetime.now(KST).strftime("%Y.%m.%d %H:%M KST"),
     "articles": generate_briefing(raw_articles)
 }
 
