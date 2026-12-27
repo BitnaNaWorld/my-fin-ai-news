@@ -1,5 +1,5 @@
 # 1. 필요한 라이브러리 설치 (Colab에서 맨 앞에 !를 붙여 실행)
-
+import os
 import json
 import feedparser
 from datetime import datetime
