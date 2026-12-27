@@ -168,3 +168,7 @@ briefing_data = {
 }
 
 with open("news.json", "w", encoding="utf-8") as f:
+    json.dump(briefing_data, f, ensure_ascii=False, indent=2)
+
+print(f"완료! 메인 {len(briefing_data['articles'])}건, 운용사 인사이트 {len(briefing_data['am_insights'])}건 저장됨.")
+
