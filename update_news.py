@@ -7,9 +7,6 @@ from google import genai
 from google.genai import types
 
 # 2. Gemini API 설정 (발급받은 키 입력)
-import os
-# 기존: API_KEY = "YOUR_API_KEY"
-# 변경: GitHub 금고(Secrets)에서 키를 안전하게 꺼내옴
 API_KEY = os.environ["GEMINI_API_KEY"]
 client = genai.Client(api_key=API_KEY)
 
