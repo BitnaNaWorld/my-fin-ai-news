@@ -239,4 +239,473 @@
       </div>
       <div class="flex justify-between items-center pt-4 border-t border-stone-200 dark:border-stone-800">
         <button id="mBookmark" class="text-xs px-3 py-1.5 rounded border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800"></button>
-        <a id="mUrl" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-4 py-2 rounded bg-stone-900 text-white dark:bg-stone
+        <a id="mUrl" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold px-4 py-2 rounded bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 hover:opacity-90">
+          원문 기사 보기 ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const getStore = (k, def = []) => JSON.parse(localStorage.getItem(k) || JSON.stringify(def));
+    const setStore = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    const darkToggle = document.getElementById('darkToggle');
+    if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+    darkToggle.onclick = () => {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    };
+
+    function switchView(view) {
+      const views = { briefing: 'viewBriefing', exec: 'viewExec', tools: 'viewTools' };
+      const navs = { briefing: 'navBriefing', exec: 'navExec', tools: 'navTools' };
+      const activeCls = 'px-3 py-1.5 rounded-md transition bg-white dark:bg-stone-900 shadow-sm text-stone-900 dark:text-stone-100';
+      const inactiveCls = 'px-3 py-1.5 rounded-md transition text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100';
+
+      Object.keys(views).forEach(k => {
+        document.getElementById(views[k]).classList.toggle('hidden', k !== view);
+        document.getElementById(navs[k]).className = (k === view) ? activeCls : inactiveCls;
+      });
+    }
+
+    // ==================== 모듈 1: 모닝 브리핑 ====================
+    let allArticles = [];
+    let amInsights = [];
+    let currentCat = '전체';
+    let searchQuery = '';
+    let unreadOnly = false;
+    const categories = ['전체', 'AI트렌드', 'AI자동화', '자본시장', '법규참고', '북마크'];
+
+    const CAT_STYLE = {
+      'AI트렌드': { badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300', border: 'border-indigo-500', bgSoft: 'bg-indigo-50/70 dark:bg-indigo-950/30', text: 'text-indigo-700 dark:text-indigo-400' },
+      'AI자동화': { badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300', border: 'border-emerald-500', bgSoft: 'bg-emerald-50/70 dark:bg-emerald-950/30', text: 'text-emerald-700 dark:text-emerald-400' },
+      '자본시장': { badge: 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300', border: 'border-amber-500', bgSoft: 'bg-amber-50/70 dark:bg-amber-950/30', text: 'text-amber-700 dark:text-amber-400' },
+      '법규참고': { badge: 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300', border: 'border-rose-500', bgSoft: 'bg-rose-50/70 dark:bg-rose-950/30', text: 'text-rose-700 dark:text-rose-400' }
+    };
+    const getStyle = (cat) => CAT_STYLE[cat] || CAT_STYLE['AI트렌드'];
+
+    document.getElementById('searchInput').oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); renderArticles(); };
+    document.getElementById('unreadToggle').onchange = (e) => { unreadOnly = e.target.checked; renderArticles(); };
+
+    function getCatCount(cat) {
+      const bookmarks = getStore('fin_bookmarks');
+      if (cat === '전체') return allArticles.length;
+      if (cat === '북마크') return allArticles.filter(a => bookmarks.includes(a.url)).length;
+      return allArticles.filter(a => a.category === cat).length;
+    }
+
+    function renderTabs() {
+      document.getElementById('categoryTabs').innerHTML = categories.map(cat => {
+        const active = currentCat === cat;
+        return `
+          <button onclick="selectCategory('${cat}')"
+            class="px-3.5 py-1.5 rounded-full transition flex items-center gap-1.5 ${
+              active ? 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900 font-bold'
+                     : 'bg-stone-200/70 text-stone-700 dark:bg-stone-800 dark:text-stone-300 hover:bg-stone-300/80 dark:hover:bg-stone-700'
+            }">
+            <span>${cat}</span><span class="text-[10px] opacity-75">${getCatCount(cat)}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) { currentCat = cat; renderTabs(); renderArticles(); }
+
+    function toggleBookmarkQuick(e, url) {
+      e.stopPropagation();
+      const bms = getStore('fin_bookmarks');
+      setStore('fin_bookmarks', bms.includes(url) ? bms.filter(u => u !== url) : [...bms, url]);
+      renderTabs(); renderArticles();
+    }
+
+    function renderArticles() {
+      const bookmarks = getStore('fin_bookmarks');
+      const reads = getStore('fin_reads');
+      const leadSec = document.getElementById('leadSection');
+      const gridSec = document.getElementById('gridSection');
+      const legalSec = document.getElementById('legalSection');
+      const statusMsg = document.getElementById('statusMsg');
+
+      let filtered = allArticles;
+      if (currentCat === '북마크') filtered = filtered.filter(a => bookmarks.includes(a.url));
+      else if (currentCat !== '전체') filtered = filtered.filter(a => a.category === currentCat);
+      if (unreadOnly) filtered = filtered.filter(a => !reads.includes(a.url));
+      if (searchQuery) {
+        filtered = filtered.filter(a =>
+          (a.title_ko || '').toLowerCase().includes(searchQuery) ||
+          (a.summary || '').toLowerCase().includes(searchQuery) ||
+          (a.source || '').toLowerCase().includes(searchQuery) ||
+          (a.insight || '').toLowerCase().includes(searchQuery)
+        );
+      }
+
+      if (filtered.length === 0) {
+        leadSec.innerHTML = ''; gridSec.innerHTML = ''; legalSec.classList.add('hidden');
+        statusMsg.textContent = '조건에 맞는 기사가 없습니다.'; statusMsg.classList.remove('hidden');
+        return;
+      }
+      statusMsg.classList.add('hidden');
+
+      const isDefaultFullView = (currentCat === '전체' && !searchQuery);
+      const lead = isDefaultFullView ? (filtered.find(a => a.is_lead) || filtered[0]) : null;
+      let rest = lead ? filtered.filter(a => a !== lead) : filtered;
+      let legalItems = [];
+      if (isDefaultFullView) {
+        legalItems = rest.filter(a => a.category === '법규참고');
+        rest = rest.filter(a => a.category !== '법규참고');
+      }
+
+      if (lead) {
+        const st = getStyle(lead.category);
+        const isRead = reads.includes(lead.url), isBm = bookmarks.includes(lead.url);
+        leadSec.innerHTML = `
+          <article onclick="openModal(${lead.id})" class="cursor-pointer group border-b-2 border-stone-300 dark:border-stone-800 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-7">
+              <div class="flex items-center gap-2 mb-2.5">
+                <span class="text-[11px] font-extrabold tracking-wider text-rose-600">LEAD STORY</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${st.badge}">${lead.category}</span>
+                <span class="text-xs text-stone-500">${lead.source} · ${lead.published_at || '오늘'} ${isRead ? '· 읽음' : ''}</span>
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold leading-snug group-hover:underline ${isRead ? 'opacity-60' : ''}">${lead.title_ko}</h2>
+              <div class="mt-4 flex items-center gap-4 text-xs text-stone-500">
+                <span>${lead.read_time || '약 2분'}</span>
+                <button onclick="toggleBookmarkQuick(event, '${lead.url}')" class="hover:text-stone-900 dark:hover:text-stone-100">${isBm ? '★ 북마크됨' : '☆ 북마크'}</button>
+                <a href="${lead.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hover:underline">원문 ↗</a>
+              </div>
+            </div>
+            <div class="lg:col-span-5 lg:border-l lg:border-stone-200 dark:lg:border-stone-800 lg:pl-6">
+              <p class="text-sm text-stone-700 dark:text-stone-300 leading-relaxed mb-4">${lead.summary}</p>
+              <div class="border-l-2 ${st.border} pl-3.5 py-2 ${st.bgSoft} rounded-r">
+                <div class="text-[11px] font-bold ${st.text} mb-0.5">INSIGHT</div>
+                <p class="text-xs text-stone-800 dark:text-stone-200 leading-relaxed">${lead.insight}</p>
+              </div>
+            </div>
+          </article>`;
+      } else { leadSec.innerHTML = ''; }
+
+      gridSec.innerHTML = rest.map(a => {
+        const st = getStyle(a.category), isRead = reads.includes(a.url), isBm = bookmarks.includes(a.url);
+        return `
+          <article onclick="openModal(${a.id})" class="cursor-pointer group border-b border-stone-200 dark:border-stone-800 py-5 flex flex-col justify-between transition ${isRead ? 'opacity-60' : ''}">
+            <div>
+              <div class="flex justify-between items-center text-[11px] text-stone-500 mb-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-1.5 py-0.5 rounded font-bold ${st.badge}">${a.category}</span>
+                  <span class="font-medium text-stone-600 dark:text-stone-400">${a.source}</span>
+                  <span>· ${a.published_at || '오늘'}</span>
+                </div>
+                <button onclick="toggleBookmarkQuick(event, '${a.url}')" class="text-sm hover:scale-110 transition">${isBm ? '<span class="text-amber-500">★</span>' : '<span class="text-stone-400">☆</span>'}</button>
+              </div>
+              <h3 class="text-[17px] font-bold leading-snug mb-2 group-hover:underline">${a.title_ko}</h3>
+              <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-3 line-clamp-3">${a.summary}</p>
+            </div>
+            <div>
+              <div class="border-l-2 ${st.border} pl-2.5 py-1 ${st.bgSoft} rounded-r mb-3">
+                <p class="text-[11px] text-stone-700 dark:text-stone-300 line-clamp-2"><strong class="${st.text}">INSIGHT</strong> ${a.insight}</p>
+              </div>
+              <div class="flex justify-between items-center text-[11px] text-stone-400">
+                <span>${a.read_time || '약 1분'}${isRead ? ' · 읽음' : ''}</span>
+                <a href="${a.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hover:text-stone-800 dark:hover:text-stone-200">원문 ↗</a>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      if (legalItems.length > 0) {
+        legalSec.classList.remove('hidden');
+        const st = getStyle('법규참고');
+        legalSec.innerHTML = `
+          <div class="border-t-2 border-stone-900 dark:border-stone-100 pt-5">
+            <div class="flex items-baseline justify-between mb-4">
+              <h2 class="text-lg font-extrabold tracking-tight flex items-center gap-2">
+                <span>법규 모니터링 참고</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold ${st.badge}">${legalItems.length}건</span>
+              </h2>
+              <span class="text-xs text-stone-500">주요 규정·세칙·공시 변경 핵심 요약</span>
+            </div>
+            <div class="divide-y divide-stone-200 dark:divide-stone-800">
+              ${legalItems.map(a => `
+                <article onclick="openModal(${a.id})" class="cursor-pointer group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-stone-100/60 dark:hover:bg-stone-900/50 px-2 rounded transition ${reads.includes(a.url) ? 'opacity-60' : ''}">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 text-[11px] text-stone-500 mb-0.5">
+                      <span class="font-semibold ${st.text}">${a.source}</span><span>· ${a.published_at || '오늘'}</span><span>· ${a.read_time || '약 1분'}</span>
+                    </div>
+                    <h3 class="text-sm font-bold group-hover:underline">${a.title_ko}</h3>
+                    <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5 line-clamp-1">${a.insight}</p>
+                  </div>
+                  <a href="${a.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-xs text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 shrink-0">원문 ↗</a>
+                </article>`).join('')}
+            </div>
+          </div>`;
+      } else { legalSec.classList.add('hidden'); }
+    }
+
+    function openModal(id) {
+      const a = allArticles.find(x => x.id === id);
+      if (!a) return;
+      const reads = getStore('fin_reads');
+      if (!reads.includes(a.url)) { reads.push(a.url); setStore('fin_reads', reads); }
+
+      const st = getStyle(a.category);
+      document.getElementById('mMeta').innerHTML = `<span class="px-2 py-0.5 rounded font-bold ${st.badge}">${a.category}</span><span class="text-stone-500">${a.source} · ${a.published_at || '오늘'} · ${a.read_time || '약 1분'}</span>`;
+      document.getElementById('mTitle').textContent = a.title_ko;
+      document.getElementById('mSummary').textContent = a.summary;
+      document.getElementById('mInsightBox').className = `border-l-4 ${st.border} ${st.bgSoft} p-4 rounded-r mb-6`;
+      document.getElementById('mInsightLabel').className = `text-xs font-bold tracking-wider mb-1 ${st.text}`;
+      document.getElementById('mInsight').textContent = a.insight;
+      document.getElementById('mCheckpoints').innerHTML = (a.checkpoints || []).map(c => `<li>${c}</li>`).join('');
+      document.getElementById('mUrl').href = a.url;
+
+      const updateBmBtn = () => {
+        const bms = getStore('fin_bookmarks'), isBm = bms.includes(a.url);
+        const btn = document.getElementById('mBookmark');
+        btn.textContent = isBm ? '★ 북마크 해제' : '☆ 북마크 저장';
+        btn.onclick = () => { setStore('fin_bookmarks', isBm ? bms.filter(u => u !== a.url) : [...bms, a.url]); updateBmBtn(); renderTabs(); renderArticles(); };
+      };
+      updateBmBtn();
+      const modal = document.getElementById('modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+      renderTabs(); renderArticles();
+    }
+    document.getElementById('mClose').onclick = () => { document.getElementById('modal').classList.add('hidden'); document.getElementById('modal').classList.remove('flex'); };
+    document.getElementById('modal').onclick = (e) => { if (e.target.id === 'modal') document.getElementById('mClose').click(); };
+
+    // ==================== 모듈 2: 경영·운용사 인사이트 ====================
+    function renderAmInsights() {
+      const el = document.getElementById('amInsightList');
+      if (!amInsights || amInsights.length === 0) {
+        el.innerHTML = '<div class="col-span-2 text-center py-12 text-xs text-stone-500 border border-dashed border-stone-300 dark:border-stone-700 rounded-xl">아직 운용사 인사이트 데이터가 없습니다. GitHub Actions에서 <strong>Run workflow</strong>를 한 번 실행해 주세요.</div>';
+        return;
+      }
+      el.innerHTML = amInsights.map(item => `
+        <article class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between text-[11px] mb-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded font-bold bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900">${item.am_name}</span>
+                <span class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">${item.trend_tag}</span>
+              </div>
+              <span class="text-stone-400">${item.published_at || '오늘'}</span>
+            </div>
+            <h3 class="text-base font-extrabold leading-snug mb-2">
+              <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="hover:underline">${item.title} ↗</a>
+            </h3>
+            <p class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed mb-4">${item.summary}</p>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="border-l-2 border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30 p-2.5 rounded-r">
+              <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 mb-0.5">대표·주주 관점 (사업 기회·위협)</div>
+              <p class="text-stone-800 dark:text-stone-200 leading-relaxed">${item.ceo_shareholder_view}</p>
+            </div>
+            <div class="border-l-2 border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30 p-2.5 rounded-r">
+              <div class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 mb-0.5">전무·이사 관점 (운영·시스템 준비)</div>
+              <p class="text-stone-800 dark:text-stone-200 leading-relaxed">${item.exec_ops_view}</p>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function convertToExecReport() {
+      const issue = document.getElementById('execIssueInput').value.trim();
+      if (!issue) return alert('변환할 현업 이슈나 제안을 입력해 주세요.');
+
+      const apiKey = localStorage.getItem('fin_gemini_key');
+      if (!apiKey) return alert('[기술 번역기 & 프롬프트] 탭 우측 상단에 Gemini API 키를 먼저 입력하고 저장해 주세요.');
+
+      const btn = document.getElementById('execConvertBtn');
+      btn.disabled = true; btn.textContent = '경영진 논리 생성 중...';
+
+      try {
+        const prompt = `당신은 펀드 사무관리회사 전략기획 임원입니다.
+        아래 현업 담당자의 이슈/제안을 읽고, 3가지 관점의 보고 문구로 변환해 JSON으로만 답변하세요.
+        현업 이슈: "${issue}"
+
+        JSON 형식:
+        {
+          "exec_view": "전무·이사(현업 임원) 보고용: 휴먼에러 방지, 마감 단축, 인력 효율 중심 (2~3문장)",
+          "ceo_view": "대표이사(CEO) 보고용: 대형 운용사 대응력, 신상품 수주, 평판·제재 리스크 예방 중심 (2~3문장)",
+          "shareholder_view": "주주 관점: 인력 증원 없는 처리량 확대(Scalability), 영업이익률·기업가치 개선 중심 (2~3문장)"
+        }`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        });
+        if (!res.ok) throw new Error('API 호출 실패 (키 또는 서버 상태를 확인하세요)');
+        const data = await res.json();
+        const parsed = JSON.parse(data.candidates[0].content.parts[0].text);
+
+        const out = document.getElementById('execReportResult');
+        out.classList.remove('hidden');
+        out.innerHTML = `
+          <div class="border-l-4 border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 rounded-r">
+            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-400 mb-1.5">전무 · 이사 보고용</div>
+            <p class="text-xs text-stone-800 dark:text-stone-200 leading-relaxed">${parsed.exec_view}</p>
+          </div>
+          <div class="border-l-4 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 rounded-r">
+            <div class="text-xs font-bold text-indigo-700 dark:text-indigo-400 mb-1.5">대표이사 (CEO) 보고용</div>
+            <p class="text-xs text-stone-800 dark:text-stone-200 leading-relaxed">${parsed.ceo_view}</p>
+          </div>
+          <div class="border-l-4 border-amber-500 bg-amber-50/70 dark:bg-amber-950/30 p-4 rounded-r">
+            <div class="text-xs font-bold text-amber-700 dark:text-amber-400 mb-1.5">주주 관점 (기업가치)</div>
+            <p class="text-xs text-stone-800 dark:text-stone-200 leading-relaxed">${parsed.shareholder_view}</p>
+          </div>
+        `;
+      } catch (err) {
+        alert('변환 오류: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = '경영진 언어로 변환 ✦';
+      }
+    }
+
+    // ==================== 모듈 3: 쉬운 기술 번역기 & 프롬프트 노트 ====================
+    const DEFAULT_TERMS = [
+      { term: 'RAG (검색 증강 생성)', summary: 'AI가 머릿속 기억에만 의존하지 않고, 사내 규정집이나 최신 문서를 먼저 찾아보고(Search) 그 근거를 바탕으로 답변하게 만드는 기술입니다.', analogy: '신입 직원이 자본시장법이나 신탁계약서를 외워서 답하는 게 아니라, 책상 옆 최신 법령집과 업무 매뉴얼을 펼쳐 해당 조항을 확인한 뒤 보고서를 작성하는 것과 같습니다.', usecase: '금융투자업규정 시행세칙 개정안 PDF를 넣어두고 "우리 펀드 공시 서식에 바뀌는 항목만 뽑아줘"라고 질의할 때 필수입니다.' },
+      { term: 'AI 에이전트 (Agent)', summary: '단순히 질문에 답하는 챗봇을 넘어, 목표를 주면 스스로 계획을 세우고 외부 도구(엑셀, 메일, DB 등)를 호출해 작업을 끝까지 처리하는 자율형 AI입니다.', analogy: '물어볼 때만 대답하는 상담원이 아니라, "매일 아침 8시에 전일 기준가 이상치 체크하고, 특이 펀드만 원인 요약해서 메일 초안 잡아놔"라고 시키면 알아서 끝내는 유능한 대리급 실무자입니다.', usecase: '매일 아침 RSS 수집 → 요약 → JSON 저장까지 지금 우리가 만든 GitHub Actions 파이프라인이 에이전트의 기초 형태입니다.' },
+      { term: 'MCP (Model Context Protocol)', summary: 'AI 모델이 사내 DB, 엑셀, 슬랙, 구글 드라이브 같은 다양한 외부 시스템과 손쉽게 연결되도록 만든 표준 규격(만능 어댑터)입니다.', analogy: '금융결제원이나 예탁결제원(KSD)과 전문을 주고받을 때 회사마다 제각각 개발하지 않고 표준 전문 포맷(USB-C 포트) 하나만 맞추면 바로 연동되는 것과 같습니다.', usecase: '운용지원 시스템, 보고서 DB, 사내 메신저를 AI 하나에 표준 방식으로 연결해 통합 조회할 때 쓰입니다.' },
+      { term: '파인튜닝 (Fine-Tuning)', summary: '범용 AI 모델에 특정 분야(예: 금융 회계, 사내 보고서 문체)의 전문 데이터를 추가로 학습시켜 맞춤형 전문가로 만드는 과정입니다.', analogy: '일반 경영학과 졸업생(범용 AI)에게 6개월간 펀드 회계 결산과 기준가 검증 실무 집중 연수를 시켜 사무관리 전문 인력으로 육성하는 것과 같습니다.', usecase: '대부분의 현업 업무는 비용이 큰 파인튜닝보다 RAG나 좋은 프롬프트 설계만으로도 90% 이상 해결됩니다.' },
+      { term: '할루시네이션 (환각)', summary: 'AI가 모르는 내용이나 불확실한 정보를 마치 사실인 것처럼 그럴듯하게 지어내어 답변하는 현상입니다.', analogy: '확인되지 않은 채권 시가평가 기준이나 존재하지 않는 금융위 고시 조문 번호를 실무자가 짐작으로 보고서에 적어 넣는 치명적인 오류와 같습니다.', usecase: '기준가 검증이나 법규 요약 시 반드시 "원문에 없는 내용은 미기재로 표기하라"는 제약 조건과 교차 검증(대사)이 필요합니다.' },
+      { term: '컨텍스트 윈도우 (Context Window)', summary: 'AI가 한 번의 대화에서 동시에 읽고 기억하며 처리할 수 있는 텍스트(문서, 코드 등)의 최대 용량입니다.', analogy: '기준가 검증 담당자가 책상 위에 한 번에 펼쳐놓고 대조할 수 있는 서류(원장, 매매내역, 신탁계약서)의 최대 책상 크기와 같습니다.', usecase: '수백 페이지짜리 펀드 결산 보고서나 법령 개정안 전체를 한 번에 통째로 넣고 비교 분석할 때 컨텍스트 윈도우가 큰 모델(Gemini 등)이 유리합니다.' }
+    ];
+
+    const DEFAULT_PROMPTS = [
+      { id: 1, tag: '기준가검증', title: '기준가(NAV) 변동 이상치 검토 메모 초안', content: '당신은 15년 차 펀드 사무관리 기준가 검증 담당자입니다.\n아래 [펀드 변동 내역]을 보고 운용사 및 내부 보고용 검토 메모 초안을 작성해 주세요.\n- 형식: 1) 특이사항 요약 2) 추정 원인 3) 확인 요청사항\n- 주의: 수치에 없는 내용은 추측하지 말고 [확인 필요]로 표기하세요.\n\n[펀드 변동 내역]: (여기에 더미/비식별 데이터 붙여넣기)' },
+      { id: 2, tag: '운용보고서', title: '법규·서식 개정안 현업 영향도 3줄 요약', content: '아래 금융당국 보도자료/규정 개정안을 펀드 사무관리(기준가 산정, 회계처리, 업무보고서·공시 서식) 관점에서 분석해 주세요.\n1. 핵심 변경사항 (2문장)\n2. 우리 업무(보고서/시스템)에 미치는 영향 (있음/없음 및 이유)\n3. 시행일 및 관련 조문 번호 (원문에 없으면 "미기재"로 표기)' },
+      { id: 3, tag: '자동화·코딩', title: '두 엑셀/CSV 파일 자동 대사 파이썬 스크립트 요청', content: '파이썬(pandas)으로 A.csv(기준가 원장)와 B.csv(수탁사 대사 파일)를 비교하는 코드를 짜주세요.\n- 비교 키(Key): 펀드코드\n- 비교 항목: 기준가격 (허용 오차 ±0.05원 초과 시 불일치로 분류)\n- 출력: 불일치 건만 모아서 diff_result.xlsx로 저장하고, 콘솔에 요약 건수를 출력해 주세요.' }
+    ];
+
+    let terms = getStore('fin_terms', DEFAULT_TERMS);
+    let selectedTermIdx = 0;
+    let prompts = getStore('fin_prompts', DEFAULT_PROMPTS);
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) { localStorage.removeItem('fin_gemini_key'); alert('저장된 API 키를 삭제했습니다.'); return; }
+      localStorage.setItem('fin_gemini_key', val);
+      alert('API 키가 내 브라우저에만 안전하게 저장되었습니다.');
+    }
+
+    function renderTerms() {
+      document.getElementById('termChips').innerHTML = terms.map((t, idx) => `
+        <button onclick="selectTerm(${idx})" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition ${
+          idx === selectedTermIdx ? 'bg-indigo-600 text-white shadow-sm'
+                                  : 'bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-stone-700 dark:text-stone-300 hover:border-indigo-400'
+        }">${t.term}</button>
+      `).join('');
+
+      const cur = terms[selectedTermIdx] || terms[0];
+      const isCustom = selectedTermIdx >= DEFAULT_TERMS.length;
+      document.getElementById('termDetail').innerHTML = `
+        <div class="flex items-start justify-between gap-4 mb-4">
+          <h3 class="text-xl font-extrabold text-indigo-700 dark:text-indigo-400">${cur.term}</h3>
+          ${isCustom ? `<button onclick="deleteTerm(${selectedTermIdx})" class="text-xs text-stone-400 hover:text-rose-600">삭제</button>` : ''}
+        </div>
+        <div class="space-y-4 text-sm leading-relaxed">
+          <div><div class="text-[11px] font-bold text-stone-500 uppercase mb-1">쉬운 한 줄 정의</div><p class="text-stone-800 dark:text-stone-200">${cur.summary}</p></div>
+          <div class="border-l-4 border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30 p-4 rounded-r">
+            <div class="text-[11px] font-bold text-indigo-700 dark:text-indigo-400 mb-1">금융 현업(기준가·보고서·운용지원) 비유</div>
+            <p class="text-stone-800 dark:text-stone-200">${cur.analogy}</p>
+          </div>
+          <div><div class="text-[11px] font-bold text-stone-500 uppercase mb-1">실무 활용 포인트</div><p class="text-stone-700 dark:text-stone-300">${cur.usecase}</p></div>
+        </div>
+      `;
+    }
+
+    function selectTerm(idx) { selectedTermIdx = idx; renderTerms(); }
+    function deleteTerm(idx) { terms.splice(idx, 1); setStore('fin_terms', terms); selectedTermIdx = 0; renderTerms(); }
+
+    async function translateNewTerm() {
+      const input = document.getElementById('newTermInput');
+      const termName = input.value.trim();
+      if (!termName) return alert('번역할 AI/기술 용어를 입력해 주세요.');
+      const apiKey = localStorage.getItem('fin_gemini_key');
+      if (!apiKey) return alert('우측 상단에 Gemini API 키를 먼저 입력하고 [키 저장]을 눌러주세요.');
+
+      const btn = document.getElementById('translateBtn');
+      btn.disabled = true; btn.textContent = '현업 비유 생성 중...';
+      try {
+        const prompt = `당신은 펀드 사무관리회사(기준가 검증, 운용보고서, 운용지원 시스템) 15년 차 현업 담당자에게 최신 AI·IT 기술을 쉽게 설명해 주는 비서입니다.
+        용어 "${termName}"에 대해 아래 JSON 형식으로만 답변해 주세요:
+        { "term": "${termName}", "summary": "쉬운 한 줄 정의", "analogy": "기준가 검증·보고서·운용지원 업무 비유 (2문장)", "usecase": "금융 사무관리 현업 활용 포인트 (1~2문장)" }`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+        });
+        if (!res.ok) throw new Error('API 호출 실패');
+        const data = await res.json();
+        terms.push(JSON.parse(data.candidates[0].content.parts[0].text));
+        setStore('fin_terms', terms);
+        selectedTermIdx = terms.length - 1;
+        input.value = '';
+        renderTerms();
+      } catch (err) { alert('번역 오류: ' + err.message); }
+      finally { btn.disabled = false; btn.textContent = '현업 비유로 번역 ✦'; }
+    }
+
+    function togglePromptForm() { document.getElementById('promptForm').classList.toggle('hidden'); }
+    function addPrompt() {
+      const title = document.getElementById('pTitle').value.trim(), tag = document.getElementById('pTag').value, content = document.getElementById('pContent').value.trim();
+      if (!title || !content) return alert('제목과 프롬프트 내용을 모두 입력해 주세요.');
+      prompts.unshift({ id: Date.now(), tag, title, content });
+      setStore('fin_prompts', prompts);
+      document.getElementById('pTitle').value = ''; document.getElementById('pContent').value = '';
+      togglePromptForm(); renderPrompts();
+    }
+    function deletePrompt(id) { if (!confirm('이 프롬프트를 삭제할까요?')) return; prompts = prompts.filter(p => p.id !== id); setStore('fin_prompts', prompts); renderPrompts(); }
+    function copyPrompt(id, btn) {
+      const p = prompts.find(x => x.id === id);
+      if (!p) return;
+      navigator.clipboard.writeText(p.content).then(() => { const orig = btn.textContent; btn.textContent = '복사됨 ✓'; setTimeout(() => { btn.textContent = orig; }, 1500); });
+    }
+    function renderPrompts() {
+      const el = document.getElementById('promptList');
+      if (prompts.length === 0) { el.innerHTML = '<p class="text-xs text-stone-500 col-span-2 text-center py-8">저장된 프롬프트가 없습니다.</p>'; return; }
+      el.innerHTML = prompts.map(p => `
+        <div class="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">${p.tag}</span>
+              <button onclick="deletePrompt(${p.id})" class="text-xs text-stone-400 hover:text-rose-600">삭제</button>
+            </div>
+            <h3 class="text-base font-bold mb-2">${p.title}</h3>
+            <pre class="text-xs text-stone-600 dark:text-stone-400 whitespace-pre-wrap font-sans bg-stone-50 dark:bg-stone-950 p-3 rounded-lg border border-stone-100 dark:border-stone-800 mb-4 leading-relaxed">${p.content}</pre>
+          </div>
+          <button onclick="copyPrompt(${p.id}, this)" class="w-full py-2 text-xs font-bold rounded-lg border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition">프롬프트 복사</button>
+        </div>
+      `).join('');
+    }
+
+    // ==================== 초기화 ====================
+    async function init() {
+      const savedKey = localStorage.getItem('fin_gemini_key');
+      if (savedKey) document.getElementById('apiKeyInput').value = savedKey;
+
+      renderTerms();
+      renderPrompts();
+
+      try {
+        const res = await fetch('./news.json?t=' + Date.now());
+        if (!res.ok) throw new Error('news.json을 찾을 수 없습니다.');
+        const data = await res.json();
+        document.getElementById('updatedAt').textContent = `업데이트: ${data.updated_at || ''}`;
+        allArticles = data.articles || [];
+        amInsights = data.am_insights || [];
+        renderTabs();
+        renderArticles();
+        renderAmInsights();
+      } catch (err) {
+        const msg = document.getElementById('statusMsg');
+        msg.textContent = '뉴스 데이터를 불러오지 못했습니다. news.json 파일이 같은 폴더에 있는지 확인해 주세요.';
+        msg.classList.remove('hidden');
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
