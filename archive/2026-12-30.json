@@ -1,0 +1,554 @@
+{
+  "date": "2026-12-30",
+  "updated_at": "2026.12.30 10:44 KST",
+  "articles": [
+    {
+      "id": 1,
+      "category": "AI트렌드",
+      "source": "글로벌 AI (TechCrunch)",
+      "published_at": "12.30",
+      "read_time": "약 2분",
+      "title_ko": "메타 AI 책임자, 내부적으로 AI 미래와 인류의 역할에 대한 회의적 시각 공유",
+      "summary": "메타의 고위 임원이 비공개 행사에서 AI 기술 발전 속도와 인류의 노동 미래에 대해 낙관론 이면에 있는 현실적인 우려를 표명했습니다.",
+      "insight": "AI 기술의 급격한 발전이 지참할 구조적 변화에 대해 실무진도 선제적인 리스크 관리가 필요합니다.",
+      "checkpoints": [
+        "AI 도입에 따른 업무 프로세스 재설계 검토",
+        "기술 의존도 심화에 따른 내부 보안 및 통제 강화"
+      ],
+      "url": "https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture/",
+      "is_lead": true
+    },
+    {
+      "id": 2,
+      "category": "AI트렌드",
+      "source": "글로벌 AI (TechCrunch)",
+      "published_at": "12.30",
+      "read_time": "약 2분",
+      "title_ko": "XPeng CEO '휴머노이드 로봇이 자동차 사업보다 더 높은 수익 창출할 것'",
+      "summary": "중국 전기차 기업 엑스펑의 최고경영자가 로보틱스 사업이 향후 수년 내 주력 자동차 사업의 수익성을 넘어설 것이라고 전망했습니다.",
+      "insight": "로보틱스와 AI 융합 비즈니스가 제조업을 넘어 미래 자본시장의 새로운 캐시카우로 부상하고 있습니다.",
+      "checkpoints": [
+        "로봇 및 AI 관련 테마 펀드 투자 포트폴리오 다변화",
+        "제조업 기반 AI 전환 기업의 재무적 성과 모니터링"
+      ],
+      "url": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/",
+      "is_lead": false
+    },
+    {
+      "id": 3,
+      "category": "AI트렌드",
+      "source": "글로벌 AI (TechCrunch)",
+      "published_at": "12.30",
+      "read_time": "약 2분",
+      "title_ko": "2027년 AI 전망: 사용 비용은 낮아지고 인프라 구축 비용은 급증",
+      "summary": "전문가들은 2027년 AI 시장이 서비스 이용료 인하와 하드웨어·인프라 중심의 비용 집중 현상을 동시에 겪을 것으로 내다봤습니다.",
+      "insight": "AI 인프라 투자 비용 증가가 빅테크 및 관련 펀드의 수익성에 미치는 영향을 예의주시해야 합니다.",
+      "checkpoints": [
+        "AI 인프라 관련 밸류체인 기업의 재무 건전성 분석",
+        "비용 구조 변화가 펀드 운용 비용에 미치는 영향 점검"
+      ],
+      "url": "https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027/",
+      "is_lead": false
+    },
+    {
+      "id": 4,
+      "category": "AI트렌드",
+      "source": "글로벌 AI (The Verge)",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "메타 AI 책임자 '인간은 어리석다'… 포스트 AI 사회 언급",
+      "summary": "메타의 AI 수장이 비공개 자리에서 향후 AI가 인간의 능력을 완전히 추월할 것이라는 전망을 내놓아 파장이 일고 있습니다.",
+      "insight": "초지능 시대 도래에 따른 윤리적 규제와 자본시장의 법적 리스크 대비가 필수적입니다.",
+      "checkpoints": [
+        "AI 윤리 및 컴플라이언스 규정 개정 동향 파악",
+        "업무 자동화 도입 시 인간 관리자의 통제력 유지 방안 수립"
+      ],
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1063402/meta-ai-alexandr-wang-recording",
+      "is_lead": false
+    },
+    {
+      "id": 5,
+      "category": "AI트렌드",
+      "source": "글로벌 AI (The Verge)",
+      "published_at": "12.29",
+      "read_time": "약 2분",
+      "title_ko": "소니 플레이스테이션, 사용자 동의 없이 수개월간 AI 학습 데이터 수집 논란",
+      "summary": "소니가 이용자들의 계정 활동 데이터를 사전 고지 없이 AI 시스템 학습에 활용해 온 사실이 뒤늦게 밝혀져 비판을 받고 있습니다.",
+      "insight": "금융 기관의 고객 데이터 활용 및 AI 학습 시 프라이버시 규정 준수의 중요성이 커지고 있습니다.",
+      "checkpoints": [
+        "고객 데이터 활용 관련 개인정보보호법 준수 여부 점검",
+        "사무관리 업무 내 데이터 수집 프로세스의 투명성 확보"
+      ],
+      "url": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
+      "is_lead": false
+    },
+    {
+      "id": 6,
+      "category": "AI트렌드",
+      "source": "국내 테크 (GeekNews)",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "다양한 대화와 감정 읽어내는 고도화된 오디오 생성 모델 'ZONOS3-Small' 공개",
+      "summary": "100개 이상의 언어를 지원하며 주변 소음과 감정까지 정밀하게 인식·생성하는 차세대 오디오 AI 모델이 발표되었습니다.",
+      "insight": "음성 기반 AI 인터페이스가 콜센터 및 고객 커뮤니케이션 업무의 자동화를 가속화할 것입니다.",
+      "checkpoints": [
+        "고객 응대 및 음성 녹취 데이터 자동화 시스템 도입 검토",
+        "다국어 지원 음성 솔루션의 업무 활용성 테스트"
+      ],
+      "url": "https://news.hada.io/topic?id=39971&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "is_lead": false
+    },
+    {
+      "id": 7,
+      "category": "AI트렌드",
+      "source": "국내 테크 (GeekNews)",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "바이브 코딩으로 제작된 오픈소스 프로젝트의 보안 취약성 경고",
+      "summary": "코딩 능력이 없는 사용자가 AI를 이용해 만든 프로그램이 늘고 있으나, 코드 검증 부재로 인한 보안 위험이 커지고 있습니다.",
+      "insight": "생성형 AI로 작성된 코드나 문서 검증 없이 실무에 도입하는 것은 심각한 운영 리스크를 초래합니다.",
+      "checkpoints": [
+        "AI 활용 산출물에 대한 철저한 교차 검증 절차 마련",
+        "오픈소스 및 AI 생성 코드 도입 시 보안성 평가 의무화"
+      ],
+      "url": "https://news.hada.io/topic?id=39962&utm_source=geeknews&utm_medium=rss&utm_campaign=news",
+      "is_lead": false
+    },
+    {
+      "id": 8,
+      "category": "AI자동화",
+      "source": "국내 AI·자동화 뉴스",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "TTA, AI 에이전트 4대 핵심 보안 표준 개발 본격 추진",
+      "summary": "한국정보통신기술협회(TTA)가 AI 에이전트의 안전한 활용을 위한 보안 표준 제정에 착수했습니다.",
+      "insight": "금융 부문 AI 에이전트 도입 시 표준화된 보안 가이드라인 준수가 필수 요건이 될 것입니다.",
+      "checkpoints": [
+        "TTA 보안 표준안 제정 동향 모니터링",
+        "사내 AI 에이전트 도입 시 보안성 평가 기준 선제적 마련"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBiUkw2RVFvQV9kQmNCX0tweFl3MThRZ1dfWG9QRnVNSzFUZjVNX1pPLUI5M2lvRUJUTTMtNF9JLUUzaDlaNlBMbDZ0TQ?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 9,
+      "category": "AI자동화",
+      "source": "국내 AI·자동화 뉴스",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "동원그룹, AI 에이전트 200여 개 도입으로 연간 35만 시간 업무 절감",
+      "summary": "동원그룹이 전사적으로 AI 에이전트를 대거 도입하여 반복 업무를 효율화하고 연간 대규모 업무 시간을 절감했다고 밝혔습니다.",
+      "insight": "사무관리 및 펀드 운영 지원 부문에서도 반복적인 백오피스 업무의 AI 자동화 도입이 시급합니다.",
+      "checkpoints": [
+        "반복적인 펀드 회계 및 기준가 검증 업무의 자동화 타당성 검토",
+        "부서별 AI 에이전트 도입에 따른 업무 효율성 지표(ROI) 측정"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1YckJkSmoxU1dpRWFlTm44R3Jialg4VENLMTc5RVNuZkdmcms5VjVCQXREY0lCLXpFR0dsTjQ5d01jU1BZMUREQU5qUlhKWjBHWEVlQW9hMkZzeGYwRFl5U3o4cTQ?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 10,
+      "category": "AI자동화",
+      "source": "국내 AI·자동화 뉴스",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "우리금융, AI 기반 내부통제 시스템 강화… 142개 항목 통합 관리",
+      "summary": "우리금융그룹이 AI 기술을 활용해 내부통제 관련 142개 항목을 실시간으로 통합 관리하는 체계를 구축했습니다.",
+      "insight": "금융 사고 예방 및 컴플라이언스 모니터링에 AI 자동화가 핵심적인 수단으로 자리 잡고 있습니다.",
+      "checkpoints": [
+        "펀드 사무관리 컴플라이언스 점검 항목의 디지털화 검토",
+        "내부 통제 리스크 감지 시스템의 정확도 및 실시간성 강화"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9LVmEwVnpEb0l5S0JZVFZ2QzFpUkEyWjRfcnM1ZDJ5VmRqRUdkeVdVUjVUREU0SFA3OVVyb2IwWTg3NFg5MGF6SVpXbUozU1JqVTgtYTZfdmR4TUnSAWBBVV95cUxPdUVlRkZIeWQ0YzBCazR3UXd4aUlSRVB5MkdLQnU3UEtmZ2xKR0xucDA4ZlI5YWQ3WXNrTnhCZS1mc1NvRVB6dzFERVBuTEZBMmpOdWkwWndFa014S0V4MWY?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 11,
+      "category": "AI자동화",
+      "source": "국내 AI·자동화 뉴스",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "금융위, AI 에이전트를 통한 일반상거래 결제 실증 단계적 추진",
+      "summary": "금융위원회가 AI 에이전트를 활용한 결제 서비스의 안전성과 효용성을 검증하기 위한 실증 사업에 돌입합니다.",
+      "insight": "AI 기반 금융 거래 및 결제 인프라 확산에 따라 관련 규제와 시스템 정비가 필요합니다.",
+      "checkpoints": [
+        "금융 규제샌드박스 및 AI 결제 관련 가이드라인 확인",
+        "AI 에이전트 연계 결제 시스템의 보안 및 결제 오류 방지 대책 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1CS1FNc1A5ZGwtLXdmWGZBUUtvbWMxdHhwU0YzY0dvRnY0bzJqZGNiSi1zNXdBbkdDY1lfMnR6Wm1HNGprOTlFb1JuM0VESXNicHFpRHJfWno0Z2lDTmpaQmNxV2toLTFtTlpiaFZnQS3SAXRBVV95cUxQdW5TNW5pVnFBa0pLR2NoODh4Tm41VWwxUHFXLTB6azgwR1J2Mm5wUGpuMXduR2dZUW42bUQ5R3pWSlROTEJpWWFHcThrQVMtb2hVX3JUc055UjdTQUxscEZVTGtFQnU5dW1HcEdsNUhsSFE5ZA?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 12,
+      "category": "AI자동화",
+      "source": "국내 AI·자동화 뉴스",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "인핸스, 서울대와 협력해 안전한 AI 에이전트 실행 환경 구축",
+      "summary": "인핸스가 서울대학교와 손잡고 AI 에이전트가 격리된 환경에서 안전하게 코드를 실행하고 작동할 수 있는 플랫폼 개발에 나섭니다.",
+      "insight": "기업 내부 시스템과 연동되는 AI 에이전트의 보안 격리 기술은 실무 도입의 필수 선결 조건입니다.",
+      "checkpoints": [
+        "AI 에이전트 샌드박스 환경 구축 사례 벤치마킹",
+        "사내 민감 시스템 접근 시 권한 분리 및 통제 방안 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE12a2RTSGkyVElZODBSUkZJRG1rcnk2UmotaXBjMmg4eURMZ3lHVHpDRndsZXVTN0txbXVvSU0zbEVlRlE3VF93SG1pNEhUOHNjbjM3clVNLTM2Q3pLaUt4M1RHemhFbkk2?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 13,
+      "category": "AI자동화",
+      "source": "글로벌 AI (TechCrunch)",
+      "published_at": "12.29",
+      "read_time": "약 2분",
+      "title_ko": "2027년 AI가 노동자에 선물할 것은 '해결해야 할 보안 취약점'",
+      "summary": "AI 도입으로 일자리가 급감하는 대신, AI가 생성한 코드나 시스템의 보안 취약점을 패치해야 하는 새로운 업무 수요가 급증할 전망입니다.",
+      "insight": "업무 자동화 도입 시 보안 취약점 관리 전문 인력과 프로세스 보강이 병행되어야 합니다.",
+      "checkpoints": [
+        "AI 자동화 툴 도입에 따른 취약점 점검 체계 수립",
+        "보안 패치 및 모니터링 담당 인력의 역량 강화"
+      ],
+      "url": "https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/",
+      "is_lead": false
+    },
+    {
+      "id": 14,
+      "category": "AI자동화",
+      "source": "글로벌 AI (TechCrunch)",
+      "published_at": "12.28",
+      "read_time": "약 1분",
+      "title_ko": "구글, 제미니(Gemini)에 암호화 약화 방지 가드레일 추가",
+      "summary": "구글이 AI 모델이 보안 알고리즘이나 암호화를 약화시키는 코드를 생성하지 못하도록 안전장치를 강화했습니다.",
+      "insight": "금융 데이터 암호화 및 보안 시스템을 다루는 업무에서 AI 활용 시 강력한 가드레일 설정이 필수적입니다.",
+      "checkpoints": [
+        "사내 AI 활용 가이드라인 내 보안 암호화 관련 지침 반영",
+        "AI 코딩 어시스턴트 사용 시 보안 취약점 검증 필터 작동 여부 확인"
+      ],
+      "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
+      "is_lead": false
+    },
+    {
+      "id": 15,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.30",
+      "read_time": "약 2분",
+      "title_ko": "[노현우의 채권분석] 스티프닝 전략의 복병…신현송 메시지 주시",
+      "summary": "연말 채권 시장에서 일드 커브 스티프닝 전략의 리스크 요인과 글로벌 통화정책 메시지의 영향력을 분석했습니다.",
+      "insight": "금리 변동성에 따른 채권형 펀드의 평가 손익 및 듀레이션 관리 전략 점검이 필요합니다.",
+      "checkpoints": [
+        "채권 펀드 포트폴리오의 듀레이션 및 금리크레딧 리스크 점검",
+        "국내외 금리 커브 변화에 따른 기준가 영향 분석"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1jUzk4bDBCV0ozdk5kTEF5QnpFN2x4SzVDUjdWOU9LTHRJb3l3TC03enlSQTVuRC1qXzlnUml4X2tSX21EOERKZ0VySEU2X3JVeFdLclJPeDFiOHFNb3lONF9NTm1KY1JCNnpEbnFTUUU?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 16,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "이경택 전 KIC 전략본부장, 한국투자증권 채권운용본부장 선임",
+      "summary": "국민연금 및 KIC 출신의 베테랑 투자 전문가가 한국투자증권 채권운용 수장으로 자리를 옮겼습니다.",
+      "insight": "주요 기관투자자의 운용 수장 교체에 따른 채권 및 자산운용 전략의 변화 방향을 주시해야 합니다.",
+      "checkpoints": [
+        "주요 증권사 및 운용사 조직 개편에 따른 자금 흐름 모니터링",
+        "채권 운용 전략 변경에 따른 연계 펀드 운용 지원 준비"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE04NnNELTRJMTc2b0ZLSmZ2d0FqcmVhNmx3QlFfWFNzZVZPNUtuYk1zejgxdzNqaWhtS2xnNTZPZ1FKRXlPcHBsQVVPTklweGhrR0VWMTgwMXRrZHp6UmFvOTRLUVVpOGk1Y0ZBby1GakI?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 17,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.30",
+      "read_time": "약 2분",
+      "title_ko": "[뉴욕채권] 지정학 불확실성 속 美 7년물 국채 입찰 부진",
+      "summary": "미국 국채 시장이 지정학적 리스크 가중과 7년물 입찰 부진의 여파로 약세 마감했습니다.",
+      "insight": "글로벌 금리 상승 압박은 국내 채권형 펀드 및 해외 투자 펀드의 기준가 산정에 직접적인 영향을 미칩니다.",
+      "checkpoints": [
+        "해외 채권형 펀드 평가금액의 실시간 변동 내역 검증",
+        "미국 국채 입찰 결과에 따른 환율 및 금리 연동 펀드 모니터링"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE15SFdPeExNY3VZUEEtZDJMRDIyUHRHa1dMRmp6VWwwdF9XM3oxS1VOcHdSdE5Pam5QU083TXNHOXhvMlktbWtEMkZpM3VzMVVtN3NJNEFfUjRMSVc4Z3hJOXI3UDBvWGVhM2xFQ0JTWU0?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 18,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.29",
+      "read_time": "약 2분",
+      "title_ko": "IMF 경고 'AI 채권 발행 충격… 美 국채 금리 수개월간 상승 압박'",
+      "summary": "국제통화기금(IMF)이 대규모 AI 인프라 투자를 위한 자금 조달(채권 발행)이 글로벌 국채 금리에 지속적인 상승 압력을 가할 것이라고 경고했습니다.",
+      "insight": "AI 산업 성장을 위한 자본 조달이 금리 상승을 유발하여 채권 시장 전반의 밸류에이션에 부담으로 작용할 수 있습니다.",
+      "checkpoints": [
+        "AI 관련 채권 발행 확대가 채권형 펀드 수익률에 미치는 영향 분석",
+        "금리 상승기에 따른 포트폴리오 듀레이션 리스크 관리"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9kTmYzTmE3bDJ3ZFdaUUVYMkVEeGRRWjdVSk81TFNobF9HU2VpYTI5ellEeDZEZ25zUmVfd2k0dXBUYnhjZDVldUd5ejRZeUhvSmw2QTk4X3J4Q3ZYd3kzbHY3MV82eURvaFh1STdXaV8?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 19,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.29",
+      "read_time": "약 2분",
+      "title_ko": "중국 완커, 채권 13건 채무 구조조정 추진… 주사 사상 최저치 경신",
+      "summary": "중국 부동산 개발업체 완커가 대규모 채권 채무 조정에 돌입하면서 주가가 사상 최저치로 폭락했습니다.",
+      "insight": "중국 부동산 리스크가 신흥국 크레딧물 및 관련 부동산 펀드의 부실 위험으로 전이될 수 있어 철저한 건전성 점검이 필요합니다.",
+      "checkpoints": [
+        "중국 관련 크레딧 채권 및 펀드의 손실 인식 여부 검증",
+        "해외 부동산 및 중국 익스포저 펀드의 유동성 및 기준가 적정성 확인"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1uSUNUM1R0VzNZa1d6VExZWnd1U05fWVFJcV90dm42bnZobUhFT3d0aUNWZHA5Um9DM2NQaGxQc0dxYlFpU1NvRUtxWk8tMTVRaWJDLVlGLTEzOFM3SXJrTHVGdnVQQmpTcUFPWDFxMDU?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 20,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.29",
+      "read_time": "약 2분",
+      "title_ko": "정부, 국민성장펀드 투자 대상 우주항공·양자산업까지 확대",
+      "summary": "정부가 미래 전략산업 육성을 위해 국민성장펀드의 투자 범위를 우주항공과 양자산업 등 딥테크 분야로 대폭 확대합니다.",
+      "insight": "정부 정책 펀드의 투자 섹터 다변화에 따라 신규 펀드 결성 및 사무관리 지원 영역이 확장됩니다.",
+      "checkpoints": [
+        "신규 정책형 펀드의 규약 및 투자 대상 적격성 검토",
+        "첨단산업 펀드 회계 처리 및 자산 평가 기준 마련"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE1idjFacFZYeklxUUVNV1A3eUdoMGpzZjJYWHgwRWQ2VEQxb1BuY1RpM1FDczQzY09hZF9jRFlPeHN1SlFlclJ4eTRmQXVDQlNWNXNobFd5eHkybHQwbE1iZ2tiOGlRTzhOWmowSWdiTkbSAXRBVV95cUxPTkRZcnI3U0wzMzNzcVBHVXBrNnpVeWJqSlJ3clJKREZXb2tqZVI3UmJjZGNlN2Z2Z1Y3eDJCbnFxX2hqb2JIRXVvS3BWX08zVVlGbUdFNW1ic1BqUHNObVVLN0JDazFTTENoNWx1b2MyR290dQ?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 21,
+      "category": "자본시장",
+      "source": "자본시장뉴스",
+      "published_at": "12.14",
+      "read_time": "약 1분",
+      "title_ko": "JP모건, SK하이닉스 목표주가 하향… 전통적 PBR 평가 방식으로 복귀",
+      "summary": "글로벌 투자은행 JP모건이 반도체주 평가에 있어서 과도한 멀티플 적용을 거두고 전통적인 주가순자산비율(PBR) 기준으로 선회했습니다.",
+      "insight": "대형 반도체주의 밸류에이션 평가 방식 변화는 관련 IT 펀드의 NAV 산정 시 중요한 참고 지표가 됩니다.",
+      "checkpoints": [
+        "IT 및 반도체 섹터 편입 펀드의 주식 평가 방법 적정성 점검",
+        "외국계 증권사 리포트에 따른 관련 주가 변동성 모니터링"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFBFQkxaS041QzRDemlCQlpEbWFFMllTOWN1VldTNmxjZEtwSGYyekcwbnFvejRFd0dmRUhPT2RkT3AxNEo3S05TZklSR0tYdHk4MVlVZUJrd2pfdmxBTTJxVl84XzRQajhK?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 22,
+      "category": "자본시장",
+      "source": "자본시장뉴스",
+      "published_at": "12.12",
+      "read_time": "약 1분",
+      "title_ko": "미국 야간장 SOXL 거래량 1위… 서학개미 순매수 행렬 지속",
+      "summary": "국내 투자자(서학개미)들이 미국 반도체 레버리지 ETF(SOXL)를 야간 시장에서 집중 매수하며 높은 관심을 보였습니다.",
+      "insight": "고변동성 레버리지 해외 ETF에 대한 개인 투자자들의 투자 열기가 지속되면서 관련 계좌 및 거래 지원 업무가 늘고 있습니다.",
+      "checkpoints": [
+        "해외 레버리지 ETF 편입 펀드의 환매 및 거래 결제 내역 확인",
+        "야간 거래 확장에 따른 증권사 및 사무관리사 지원 시스템 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9Sby1xcUlpdmdDNDNHWDhSZk9UTFpNMGx0S3NaQ0hvZnJxZElNLV9kZzlWYnZFSjZNakQ2Mmt2SDRKVjYyelNVYkhtQVNYc19mZEFwV0NXRlR4QmlFWVg3cFB3bHF4aWs?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 23,
+      "category": "자본시장",
+      "source": "자본시장뉴스",
+      "published_at": "12.07",
+      "read_time": "약 1분",
+      "title_ko": "삼성전자, 4나노 광엔진 공개… TSMC와의 파운드리 양산 격차 1년",
+      "summary": "삼성전자가 차세대 광엔진 기술을 공개하며 TSMC와의 미세공정 격차를 좁히기 위한 기술 경쟁에 박차를 가하고 있습니다.",
+      "insight": "파운드리 및 시스템 반도체 기술 발전은 관련 소부장 펀드의 중장기 투자 매력도에 영향을 미칩니다.",
+      "checkpoints": [
+        "반도체 소부장 펀드 포트폴리오의 실적 추정치 업데이트",
+        "기술 경쟁력 변화에 따른 섹터별 펀드 수익률 비교 검증"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5BSUpTUVBSVmFLUVF2UE56VGhMNVlxVV9VRVh1ek5oWGpyaUwtUW1HeEN3aXBDMTlRby1ZaWo3VVZEZjVFMnIzVEJ2UTZ4U2xBU2ExdTRkM3VyNmZIamZRRzM2MnhaMGM?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 24,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.29",
+      "read_time": "약 1분",
+      "title_ko": "[채권-마감] 연말 장세 속 대외 증시 반영… 국고 10년물 금리 상승",
+      "summary": "연말 거래소 휴장을 앞둔 장세 속에서 대외 요인과 뉴욕 증시 흐름이 반영되며 국내 국고채 10년물 금리가 상승 마감했습니다.",
+      "insight": "연말 결산 시기의 채권 금리 변동은 채권형 펀드의 최종 결산 기준가 확정에 중요한 변수입니다.",
+      "checkpoints": [
+        "연말 결산 펀드의 채권 평가 금액 및 이자 계산 검증",
+        "국고채 금리 변동에 따른 펀드 기준가 최종 확정 작업 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9OVzBUYmZ4OTVKVm5KWHlldURTVXJXNkN2MWVuZnRQcDZLbXhCQlNTTnlmT2ZQaGNtT2ZNa2Zaa2NvV0xLWWRodk1SeEluY1pPQW9ld21sbHF1YlFNdTFORmNJLWVRTTd0LXpjS0tLeEE?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 25,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.29",
+      "read_time": "약 1분",
+      "title_ko": "[미 쿠바 공습] 지정학적 충격에도 채권시장 동요 제한적",
+      "summary": "미국의 쿠바 공습 소식에도 불구하고 채권 시장은 과거 지정학적 이벤트와는 달리 비교적 차분한 반응을 보였습니다.",
+      "insight": "지정학적 리스크가 금융시장에 미치는 단기 충격이 제한적이더라도 안전자산 선호 추이를 상시 모니터링해야 합니다.",
+      "checkpoints": [
+        "지정학적 이슈 발생 시 환율 및 채권 가격 일일 변동성 추적",
+        "펀드 자산 중 지정학 리스크 노출 자산의 헤지 상태 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE9oSjVmdVM0cDZZNHhYM0RFSmo5eTcwV00xZ0xtX2tLR0E0dmtNQlYyckNEUzVFa2xoWk9BdFlvNURLT00yQ1Q5LTFQanVUU3BNVXF0ak9pMHNyOTVpVEJ6c3JNOGVLczRUZVRLMmxFbTU?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 26,
+      "category": "자본시장",
+      "source": "자본시장·운용 전문지",
+      "published_at": "12.30",
+      "read_time": "약 1분",
+      "title_ko": "[오늘의 채권ㆍ외환 메모] 12월 30일 주요 경제 지표 및 일정",
+      "summary": "연말 마지막 영업일을 맞아 국내외 채권 및 외환 시장 참가자들이 주목해야 할 주요 경제 지표와 메모가 발표되었습니다.",
+      "insight": "연말 최종 영업일의 자금 결제 및 환율 고시 기준을 정확히 숙지하여 사무관리 업무의 오류를 방지해야 합니다.",
+      "checkpoints": [
+        "연말 최종 영업일 기준가 산정 및 환율 적용 시점 확인",
+        "유관기관 영업 마감 일정에 따른 자금 이체 및 결제 대기 건 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE05WW1vcTVfUnlFRE1yNW43R1RFcmQzQVRhQzhtaWlRS185ZXhCN2ZUT2pHcnJVWHUzYl8zVHBsaEIycmNwRzQ1OFpwVHU2dE11YTUtTUxHVHo2MkZ1T0FRRF9MWjBvTTRCb1l4NUFLM3o?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 27,
+      "category": "법규참고",
+      "source": "금융법규 참고",
+      "published_at": "12.29",
+      "read_time": "약 1분",
+      "title_ko": "금융위원회, 자본시장정책 관련 최신 규정 및 제도 개선 사항 안내",
+      "summary": "금융위원회가 자본시장 활성화 및 투자자 보호를 위한 주요 정책 방향과 규정 변경 사항을 공개했습니다.",
+      "insight": "자본시장법 및 관련 하위 규정 개정은 펀드 설정, 운용, 사무관리 전반의 컴플라이언스 기준에 직결됩니다.",
+      "checkpoints": [
+        "자본시장정책 변경에 따른 내규 및 업무 매뉴얼 현행화",
+        "신규 도입되는 투자자 보호 규정의 펀드 적용 여부 검토"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxOQkphVEIyNzNYS0I0anNUSEZ1NUhFemppM1BmcEhLUFl2bWRoMko2UUF2aTdGMFlFb2g2MVpUdl9lVzVJeEVnY3N0Zm1WNEtGaDZIX0ZWcTZuM0ZEVUlOdjVIUTRGVkc1MEM3QVNQSUNwdUJyS20wdWtMa2EyQkZLeWhSeUlHTEtiUGNNMXB2VlBXYlVSME9JaHlTM0NMb2RD?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 28,
+      "category": "법규참고",
+      "source": "금융법규 참고",
+      "published_at": "12.28",
+      "read_time": "약 1분",
+      "title_ko": "금융위원회 알림마당: 연말 주요 금융 규제 및 행정지도 공고",
+      "summary": "금융위원회가 연말을 맞아 금융회사들이 준수해야 할 주요 행정지도 및 규제 변경 내용을 공지했습니다.",
+      "insight": "금융당국의 행정지도 변경 사항을 적시에 파악하여 펀드 회계 및 공시 업무에 반영해야 합니다.",
+      "checkpoints": [
+        "금융위 행정지도 만료 및 연장 사항 확인",
+        "펀드 공시 및 보고서 작성 시 개정된 규제 양식 준수"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQd2s1SFVnbFc4Z05DVkJJR2R6ckJPNFdMdGN3SzNETTRPWVR6cU4wWERZU0dSajlTTlNiWFNJRldXVExIbkE3M2RibzR4WWJvTzZlQkNFVWRHZTB3Yk83S1hBOGNIdjVCY2MtX1cwMFMxaUctN3dFTk9Sa3pxazhTcTFrckVyQVBCWkRoTnRENU15ZDNJUU5jMHBVVXB3bEl2VEZLTDZzTXJDOV9FbmhVRzVjTE9XV1ZlV1FtVDVjdUo?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 29,
+      "category": "법규참고",
+      "source": "금융법규 참고",
+      "published_at": "12.16",
+      "read_time": "약 1분",
+      "title_ko": "금융위원회 규정변경예고 및 입법예고 공고 목록 갱신",
+      "summary": "자본시장 및 금융투자업에 관한 법률 시행령 개정 등 주요 입법예고 사항이 안내되었습니다.",
+      "insight": "사전 입법예고 단계를 모니터링함으로써 향후 제도 변화에 선제적으로 대응할 수 있습니다.",
+      "checkpoints": [
+        "입법예고 중인 자본시장 관련 규정 개정안 모니터링",
+        "개정 법령이 사무관리 회계 처리 및 기준가 검증에 미칠 영향 분석"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxOR1J0M0x4QVZ2YlpueUxsMG9UUGkyczNBdlEyRFpvRk1NN2tubWRCd2pnQmZsSUpkV28zWWxPdnhKdHpoTGVudGdkWmdmdXUxMTdJYlJFS2VLbF90cE53NkI0Tk1jcE9iZHhYMnhxU1RZOWN5VVFpcWhEdHJWY0puYjNTMGE0TU1WYmxUaU5EQWxibFpRa2FmSTB1VzIwZHhDRnc?oc=5",
+      "is_lead": false
+    },
+    {
+      "id": 30,
+      "category": "법규참고",
+      "source": "금융법규 참고",
+      "published_at": "12.05",
+      "read_time": "약 1분",
+      "title_ko": "금융위원회 입법예고 및 규정변경예고 안내 (금융투자업규정)",
+      "summary": "금융투자업규정 개정을 포함한 금융 분야 규제 완화 및 강화 방안에 대한 예고가 진행되었습니다.",
+      "insight": "금융투자업규정 세부 조항의 변경은 펀드 재산 평가 및 운용 제한 규정 준수에 직접적인 영향을 미칩니다.",
+      "checkpoints": [
+        "금융투자업규정 개정안 세부 내용 및 시행일 확인",
+        "펀드 운용 지시 및 자산 평가 시스템의 규정 반영 여부 사전 점검"
+      ],
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxPaU1TVnlNRWQ3bHNCWFlCTlVhMHdYTmxoZ2JUMXh0MWx1MVpRQlVXMEVZUFhsSkM3dkJRNVlCNjZ6TlRLcmtyNXI5bEE3Ymd5YVEyeGgtTkprUGtNOFFHM0FkMEhWVXNSOU5mRFpSc2xscjREUHV3bHJ3ejVHYnBXT2VObEVnajB6OTlmNnloN1lfVHotcGxUVUNYeHFqZHlYRThvZFJ3?oc=5",
+      "is_lead": false
+    }
+  ],
+  "am_insights": [
+    {
+      "id": 1,
+      "am_name": "삼성자산운용",
+      "trend_tag": "신상품·ETF",
+      "published_at": "12.30",
+      "title": "삼성자산운용 'KODEX 미국AI에이전트액티브', 액티브 ETF 2주 수익률 1위 달성",
+      "summary": "삼성자산운용의 'KODEX 미국AI에이전트액티브'가 출시 초기 2주간 13.44%의 높은 수익률을 기록하며 액티브 ETF 부문 1위에 올랐다. AI 및 신기술 테마를 접목한 액티브 상품이 단기간에 시장의 주목을 받으며 운용 성과를 입증했다.",
+      "ceo_shareholder_view": "AI 등 혁신 테마형 액티브 ETF의 성공은 향후 고수익 수수료 창출의 핵심 기회이나, 빠른 트렌드 변화에 대응하지 못할 경우 점유율 하락 위협이 존재한다.",
+      "exec_ops_view": "액티브 ETF 특성상 빈번한 포트폴리오 변경에 따른 기준가 검증의 정확도와 실시간 운용지원 시스템의 안정성 확보가 시급하다.",
+      "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZZVFyVFZvMEJ5c2UtSEMyZjBCaV9KS09xcVplTW1KY2EtR2JDa3pxZW9iaTlsVE5IOG1JSDYwaWhwamhycy15UnpDeVJ6czYxTlFPdk0zWXMtQTRPRjlHbXdtVW5KRFE?oc=5"
+    },
+    {
+      "id": 2,
+      "am_name": "미래에셋자산운용",
+      "trend_tag": "신상품·ETF",
+      "published_at": "12.30",
+      "title": "미래에셋자산운용, 장기 자산 형성을 위한 2027년 TIGER ETF 키워드 ‘SEVEN’ 제시",
+      "summary": "미래에셋자산운용은 장기 자산 형성을 목표로 하는 2027년 TIGER ETF 투자 키워드로 'SEVEN'을 발표했다. 급변하는 시장 환경 속에서 투자자들에게 명확한 중장기 투자 방향성을 제시하고 라인업을 확장하고 있다.",
+      "exec_ops_view": "중장기 테마형 ETF 다변화에 발맞추어 대량의 상품 구조에 대한 기초자산 모니터링 체계와 신속한 사무관리 프로세스를 재정비해야 한다.",
+      "ceo_shareholder_view": "대형 운용사의 중장기 전략 제시는 안정적인 자금 유입과 수수료 수익 증대로 이어지는 사업적 기회이나, 경쟁 심화에 따른 마케팅 비용 증가 요인이 될 수 있다.",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBsRF9FUjBJMlVjZ0hXOTZla1o2ZENpSGJDVF9oczhwZW9aY0ZoWGRHLVR3d1VXbWl3aG9GTFFFOW05VTNwU1NRZUpUSE9FZnp2UENVbDdXWkxZSFVZUmQ4c2U2a2l0US16ZDFn?oc=5"
+    },
+    {
+      "id": 3,
+      "am_name": "신한자산운용",
+      "trend_tag": "조직·수탁고",
+      "published_at": "12.29",
+      "title": "신한자산운용, ETF 순자산 402조원 돌파하며 일반공모펀드 최초 추월",
+      "summary": "신한자산운용은 ETF 순자산이 402조원을 기록하며 국내 금융 시장에서 일반공모펀드를 처음으로 추월하는 성과를 거두었다. 개인 투자자의 자금이 ETF로 집중되면서 전체 펀드 시장의 패러다임 변화를 주도하고 있다.",
+      "ceo_shareholder_view": "공모펀드에서 ETF로의 자금 대이동은 사무관리사의 전통적 수익 구조 재편을 의미하며, ETF 전용 인프라 선점을 통한 점유율 확대가 절실하다.",
+      "exec_ops_view": "급증하는 ETF 수탁고와 대량 거래 처리를 위해 전산 시스템의 처리 용량을 확충하고 자동화된 결제·보고 체계를 구축해야 한다.",
+      "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE10ZTdJcGV4WS1mUEw2bWJEWVdMUWR0Tl9uQ1UtcUhvUTRHdThkVTRKNEtpQTd5QnpBdXZSdHRTLWZON3hWa2VoQlZLaDNKSFhKaXdSeWEyMnItWWZ1NjVMUUZOS0xoMEVDNGRR?oc=5"
+    },
+    {
+      "id": 4,
+      "am_name": "키움투자자산운용",
+      "trend_tag": "신상품·ETF",
+      "published_at": "12.28",
+      "title": "키움투자자산운용, 미국반도체TOP10커버드콜 ETF 첫 분배금 지급",
+      "summary": "키움투자자산운용이 출시한 미국반도체TOP10커버드콜 ETF가 첫 분배금을 성공적으로 지급했다. 변동성 장세에서 안정적인 현금흐름을 창출하는 커버드콜 상품에 대한 시장의 높은 수요를 확인하는 계기가 되었다.",
+      "exec_ops_view": "커버드콜 전략 상품의 특성상 복잡한 옵션 손익 계산과 주기적인 분배금 산정 로직을 검증할 수 있는 철저한 회계 처리 준비가 필요하다.",
+      "ceo_shareholder_view": "인컴형 및 커버드콜 상품의 인기는 안정적인 수수료 기반을 다지는 기회이나, 상품 구조의 복잡성에 따른 리스크 관리가 담보되어야 한다.",
+      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE43SkhMeVNVcFZnWXR4TDktaklQazM2VzBrTlNDTUpHSXY2aUI5Y2ZmT3RxYzlVTHIzVGNZcnRtYnVpZ1l5RDdRMlAyRzZ1NWRjZVZJQ2N0UHBBQ0dJeDdmQVc2Q1hweGNpb3JBc1ktRWNZZw?oc=5"
+    },
+    {
+      "id": 5,
+      "am_name": "신한자산운용",
+      "trend_tag": "보수·수익성",
+      "published_at": "12.29",
+      "title": "신한자산운용, 개인 투자자 중심의 커버드콜 및 분산투자 ETF 수요 확대 진단",
+      "summary": "신한자산운용은 향후 개인 투자자의 자금이 ETF와 분산투자 상품에 더욱 집중될 것으로 전망했다. 특히 변동성 장세에 대응하기 위한 커버드콜 등의 인컴형 상품 수요가 지속될 것이라고 분석했다.",
+      "ceo_shareholder_view": "개인 중심의 리테일 ETF 자금 유입은 사무관리 수수료 수익 다변화에 긍정적이나, 다수의 소액 계좌 관리 비용 증가에 대비해야 한다.",
+      "exec_ops_view": "대규모 리테일 투자자 대상 상품의 사무관리를 위해 고객 응대 채널과 대용량 데이터 처리 프로세스를 고도화해야 한다.",
+      "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTFB5dEJxaWI4dFJ4T3BTNGxkWnA1UFZJYmVtNElOSXRaei01VklGVHI5WTdfMUxrN19lTzNubEt6dlM1MXRMcHVzeU1LSzg0R2hOb0ExWjgzVW9sUURvUG5ZNDFCVVhlSkcxYXRaeWxn?oc=5"
+    },
+    {
+      "id": 6,
+      "am_name": "한화자산운용",
+      "trend_tag": "대체·해외투자",
+      "published_at": "12.27",
+      "title": "한화자산운용, 글로벌 투자 역량 강화하며 ETF 외 미래 성장 동력 발굴 박차",
+      "summary": "한화자산운용은 글로벌 투자 전문가를 앞세워 전통적인 ETF 영역을 넘어선 새로운 투자 영역 개척에 나섰다. 불확실한 시장 환경 속에서 해외 및 대체투자 등 포트폴리오 다각화를 추진하고 있다.",
+      "exec_ops_view": "해외 자산 및 대체투자 상품의 확대에 대응하여 환헤지 계산, 해외 자산 가격평가, 그리고 복잡한 컴플라이언스 보고 체계를 선제적으로 정비해야 한다.",
+      "ceo_shareholder_view": "운용사의 글로벌 및 대체투자 확대는 고부가가치 사무관리 수주를 확보할 수 있는 중요한 사업적 기회다.",
+      "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1tU2ZIVWwyOFBLanFCdGNCS0lvU29HLV9qYWtyNGJOaXk3U2I1Yjd2bFJoVjhOOGRxdENyajRKZ25UZ3NKd0J6dnNteWVPRHRQMEtTc1ZEQjdsWktXUkFwQ1d3bTZjcTRwYnBJNUpHNzlBTDQ?oc=5"
+    }
+  ]
+}
